@@ -311,3 +311,21 @@
     display: none;
   }
 }
+
+/* Reserve the fixed player's footprint at the end of the page. */
+footer.site-footer {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 639px) {
+  .noc-bar .noc-kbd {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Experiment actions lift the player above the tray, including its wider playing state. */
+  body:has(.af-exp-tray) footer.site-footer {
+    padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px));
+  }
+}
