@@ -703,12 +703,13 @@
       bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
     }
 
-    body:has(.af-exp-tray) .af-ambient {
-      bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
-    }
-
     .af-ambient__pill-title {
       max-width: 13ch;
+    }
+  }
+  @media (max-width: 768px) {
+    body:has(.af-exp-tray) .af-ambient {
+      bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
     }
   }
 </style>

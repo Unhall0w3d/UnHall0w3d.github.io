@@ -1148,6 +1148,7 @@
         soundTimer,
         beat = 0,
         frame = 0;
+      let disposed = false;
       const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
       const nameOf = (n) => String(n + 1).padStart(2, "0");
       function wave(c, width, height, i, active) {
@@ -1462,14 +1463,16 @@
               bus.connect(context.destination);
             }
             await context.resume();
+            if (disposed) return;
             sounding = true;
             playBeat();
             soundTimer = setInterval(playBeat, 620);
           }
+          if (disposed) return;
           button.setAttribute("aria-pressed", String(sounding));
           get("soundText").textContent = sounding ? "Sound on" : "Sound off";
         } catch {
-          get("soundText").textContent = "Audio unavailable";
+          if (!disposed) get("soundText").textContent = "Audio unavailable";
         } finally {
           button.disabled = false;
         }
@@ -1485,13 +1488,27 @@
       }
       disc(logo, 0, 0, 4, navAccent);
       function refreshDialAndCards() {
+        if (disposed) return;
         dial();
         cards();
       }
       document.addEventListener("noc-theme-change", refreshDialAndCards);
-      new ResizeObserver(refreshDialAndCards).observe(get("cards"));
+      const cardObserver = new ResizeObserver(refreshDialAndCards);
+      cardObserver.observe(get("cards"));
       document.addEventListener("visibilitychange", refreshAnimation);
       lessMotion.addEventListener("change", refreshAnimation);
+      document.addEventListener("astro:before-swap", () => {
+        disposed = true;
+        sounding = false;
+        clearInterval(soundTimer);
+        cancelAnimationFrame(frame);
+        cardObserver.disconnect();
+        document.removeEventListener("noc-theme-change", refreshDialAndCards);
+        document.removeEventListener("visibilitychange", refreshAnimation);
+        lessMotion.removeEventListener("change", refreshAnimation);
+        bus?.disconnect();
+        if (context && context.state !== "closed") void context.close();
+      }, { once: true });
       update();
       refreshAnimation();
     </script>

@@ -3,7 +3,7 @@ title: "Modding Fallout 4 on Linux"
 description: "Configure Steam Proton, Mod Organizer 2, and F4SE to run a modded Fallout 4 installation cleanly on Arch Linux."
 pubDate: 2023-04-30T08:00:00-05:00
 pillar: "field-log-craft"
-tags: ["linux", "unreal-engine"]
+tags: ["linux"]
 legacyCategories: ["Linux", "Arch", "Gaming"]
 excerpt_separator: "<!--more-->"
 ---

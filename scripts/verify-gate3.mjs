@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Gate 3 Verification Suite:
- * 1. Verifies ClientRouter + transition:persist="ambient-player" parity across /, article, /tools.html, /experiments.html, and /experiments/aftertone.html.
- * 2. Drives real headless Chrome (when available) across / -> article -> /tools.html -> /experiments.html -> /experiments/aftertone.html
+ * 1. Verifies client navigation on editorial and experiment pages and the separate Tools document policy.
+ * 2. Drives real headless Chrome across / -> article -> /posts.html -> /experiments.html -> /experiments/aftertone.html
  *    confirming AmbientPlayer DOM node identity persists without reset and selected theme ("paper") stays synchronized.
  * 3. Confirms zero "Artwork unavailable" fallbacks, verified local chippy-avatar.webp & author-avatar.webp assets,
  *    zero outbound GitHub links to private repos (aletheiauc, soul-slash), and exact SHA-256 ZIP parity on /tools.html.
@@ -55,8 +55,8 @@ const flagshipRoutes = [
 
 for (const route of flagshipRoutes) {
   const html = fs.readFileSync(path.join(DIST, route), "utf8");
-  if (!html.includes('name="astro-view-transitions-enabled"')) {
-    failures.push(`${route}: missing Astro ClientRouter meta tag`);
+  if (html.includes('name="astro-view-transitions-enabled"') !== (route !== "/tools.html")) {
+    failures.push(`${route}: unexpected Astro ClientRouter configuration`);
   }
   if (!html.includes('data-astro-transition-persist="ambient-player"')) {
     failures.push(`${route}: missing transition:persist="ambient-player"`);
@@ -123,7 +123,7 @@ if (!post2020.includes("ARCHIVE NOTE · 2020")) {
 // 6. Optional live headless Chrome CDP navigation test (when local port + Chrome are permitted)
 async function runHeadlessNavigationCheck() {
   const chromeBin = "/usr/bin/google-chrome-stable";
-  if (!fs.existsSync(chromeBin)) return "skipped (chrome binary not present)";
+  if (!fs.existsSync(chromeBin)) throw new Error("Chrome binary not present");
 
   const mimeMap = {
     ".html": "text/html; charset=utf-8",
@@ -165,7 +165,7 @@ async function runHeadlessNavigationCheck() {
     port = server.address().port;
   } catch (err) {
     server.close();
-    return `skipped (${err.message})`;
+    throw err;
   }
 
   const userDataDir = fs.mkdtempSync("/tmp/noc-gate3-chrome-");
@@ -282,7 +282,7 @@ async function runHeadlessNavigationCheck() {
     };
 
     const s1 = await clickAndWait(".af-lead-post__title a", "/2026/");
-    const s2 = await clickAndWait('.noc-nav a[href="/tools.html"]', "/tools.html");
+    const s2 = await clickAndWait('.noc-nav a[href="/posts.html"]', "/posts.html");
     const s3 = await clickAndWait('.noc-nav a[href="/experiments.html"]', "/experiments.html");
     const s4 = await clickAndWait('.af-lab-card a[href="/experiments/aftertone.html"]', "/experiments/aftertone.html");
 
@@ -295,7 +295,7 @@ async function runHeadlessNavigationCheck() {
   }
 }
 
-const liveResult = await runHeadlessNavigationCheck().catch((err) => `headless check note: ${err.message}`);
+const liveResult = await runHeadlessNavigationCheck();
 console.log(liveResult);
 
 if (failures.length > 0) {

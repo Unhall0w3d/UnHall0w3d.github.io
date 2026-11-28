@@ -165,7 +165,7 @@ const TAG_ALIAS_MAP = new Map([
   ["unreal engine", "unreal-engine"],
   ["unreal-engine", "unreal-engine"],
   ["game development", "unreal-engine"],
-  ["gaming", "unreal-engine"],
+  ["gaming", null],
 
   // Dropped umbrella/noise tags (mapped to null -> omitted from tags array)
   ["cisco", null],

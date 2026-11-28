@@ -286,7 +286,7 @@
       closeDialog();
     });
 
-    els.dialog.addEventListener("keydown", (event) => {
+    els.input.addEventListener("keydown", (event) => {
       if (event.key === "ArrowDown") {
         event.preventDefault();
         setActiveIndex(els.results, activeIndex + 1);

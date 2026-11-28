@@ -20,7 +20,6 @@
   --inline-code-text: var(--accent-verified-ink);
   --surface-hover: var(--bg-surface-elevated);
   --code-preview-surface: var(--bg-code);
-  --code-background: var(--bg-code);
   --font-body: var(--font-sans);
   --font-code: var(--font-mono);
   --content: var(--container-max);
@@ -1363,8 +1362,12 @@ h1 em {
   border: 1px solid var(--line);
   border-left: 2px solid var(--arcane);
   border-radius: var(--radius);
-  background: var(--code-background) !important;
   box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.24);
+}
+
+/* Expressive Code pairs its own background with the selected syntax colors. */
+.prose pre:not(:where(.expressive-code pre)) {
+  background: var(--bg-code);
 }
 
 .prose pre code {

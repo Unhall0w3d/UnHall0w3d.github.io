@@ -88,7 +88,8 @@ const socialImageType = (() => {
     <link rel="stylesheet" href="/assets/site-header.css" />
     <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" sizes="any" data-site-icon />
     <script is:inline src="/assets/site-theme.js"></script>
-    <ClientRouter />
+    {/* The download page has a document-scoped CSP. Enter and leave it with a full navigation. */}
+    {!downloadPage && <ClientRouter />}
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
     <meta name="google-site-verification" content={site.verification.google} />

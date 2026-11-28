@@ -97,7 +97,7 @@ const posts = sortPosts((await getCollection("posts", ({ data }) => !data.draft)
       if (query.trim()) params.set("q", query.trim());
       const qs = params.toString();
       const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
-      window.history.replaceState(null, "", nextUrl);
+      window.history.replaceState(window.history.state, "", nextUrl);
     };
 
     const renderFilters = (syncUrl = true) => {
