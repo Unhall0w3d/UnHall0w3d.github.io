@@ -12,9 +12,12 @@
  *   5. Keyboard-only flow: open Ctrl+K / ⌘K, search "BLF" via Pagefind WASM, navigate to result,
  *      switch theme (including legacy Easter-egg theme), toggle ambient player, jump to Toolbox category & verify download links.
  */
+import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { checkFoldNavigation } from "./check-fold-navigation.mjs";
+import { checkAftertoneNavigation } from "./check-aftertone-navigation.mjs";
 import { chromium } from "playwright";
 
 const ROOT = process.cwd();
@@ -296,6 +299,9 @@ try {
     }
   }
 
+  await checkAftertoneNavigation(browser, origin);
+  await checkFoldNavigation(browser, origin);
+
   // 2. Full Keyboard-Only Acceptance Test (⌘K Pagefind search "BLF", theme switch, ambient toggle, Toolbox downloads)
   {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -311,6 +317,34 @@ try {
     page.on("pageerror", (err) => kbErrors.push(err.message));
 
     await page.goto(`${origin}/`, { waitUntil: "networkidle" });
+
+    // Tab moves native focus independently of the search field's highlighted row.
+    const dialog = page.locator("#af-command-palette");
+    const links = dialog.locator("#af-cmd-results a.af-cmd__item");
+    const homeUrl = page.url();
+    for (const target of ["close", "second result"]) {
+      await page.keyboard.press("Control+k");
+      await page.keyboard.type("CUCM");
+      await dialog.getByText("Matching Signals", { exact: true }).waitFor();
+      await links.nth(1).waitFor({ state: "visible" });
+      await page.keyboard.press("Tab");
+      assert.ok(await dialog.locator("[data-command-close]").evaluate(el => el === document.activeElement));
+      if (target === "close") {
+        await page.keyboard.press("Enter");
+        await dialog.waitFor({ state: "hidden" });
+        assert.equal(page.url(), homeUrl);
+      } else {
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Tab");
+        const second = links.nth(1);
+        assert.ok(await second.evaluate(el => el === document.activeElement));
+        const targetUrl = await second.evaluate(el => el.href);
+        assert.notEqual(targetUrl, await links.first().evaluate(el => el.href));
+        await page.keyboard.press("Enter");
+        await page.waitForURL(targetUrl, { timeout: 5000 });
+        await page.goto(homeUrl, { waitUntil: "networkidle" });
+      }
+    }
 
     // Open ⌘K with Control+k
     await page.keyboard.press("Control+k");

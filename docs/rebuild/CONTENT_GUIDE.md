@@ -1,30 +1,28 @@
 # Content guide
 
-## URL policy
-
-Existing posts retain their published URLs exactly, including the `.html` suffix. The URL date comes from front matter, not necessarily the filename, because that matches Jekyll's historical behavior.
-
-Changing a post's `date` or filename changes its public URL. If either must change, add a redirect before publishing.
+Create posts in `src/content/posts/` as Markdown or MDX. Use the existing `YYYY-MM-DD-slug.md` filename convention.
 
 ## Front matter
 
-Required fields:
+```yaml
+---
+title: "Inspect CUCM line settings"
+description: "Look up a phone’s primary line in CUCM and verify the stored auto-answer setting."
+pubDate: 2026-11-28T09:00:00-05:00
+pillar: unified-communications
+tags: [cucm]
+---
+```
 
-- `title`: reader-facing title
-- `date`: publication time with an explicit UTC offset
-- `categories`: one or more broad operational domains
-- `tags`: specific products, technologies, and concepts
+Every post needs a title, a description of 10–240 characters, a publication timestamp, and one pillar. Choose from `unified-communications`, `automation-tooling`, `local-ai-agents`, `systems-infrastructure`, and `field-log-craft`. The description supplies the archive excerpt and search description, so put the most useful detail first.
 
-Optional fields:
+Tags are optional. Use up to six unique lowercase slugs containing letters, digits, or hyphens. Prefer established tags and omit the pillar itself. Older posts may retain `legacyCategories` and a `<!--more-->` marker for historical context.
 
-- `description`: custom archive and SEO summary
-- `draft`: set to `true` to exclude the post from builds
+Set `draft: true` to keep a post unpublished. Use `updatedDate` for a substantive revision and `hasTool: true` to include a guide in the archive’s tool filter. For posts with validation details, supply `validation.posture` and `validation.testedOn`. Use `validation.limits` for the scope of the check. See the [post schema](../../src/content.config.ts) for accepted values and image fields.
 
-Legacy `layout`, `classes`, and `excerpt_separator` fields remain accepted so migrated posts can stay editorially intact. New posts do not need them.
+## Published URLs
 
-## Excerpts
-
-Use `<!--more-->` after the introductory passage to control archive and SEO excerpts. If it is omitted, the site derives a shortened excerpt from the beginning of the post.
+The URL uses the calendar date of `pubDate` in America/New_York and the filename slug after its leading date. Include an explicit UTC offset in the timestamp. Preserve the published day and slug when editing a post. If either must change, add a redirect from the previous `.html` URL.
 
 ## Images and code
 
