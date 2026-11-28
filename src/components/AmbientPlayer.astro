@@ -81,6 +81,7 @@
       type="button"
       class="af-ambient__pill-expand"
       data-ambient-expand
+      aria-label="Ambient player controls"
       aria-expanded="false"
       aria-controls="af-ambient-popover"
     >
@@ -703,8 +704,13 @@
       bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
     }
 
+    .af-ambient:not([data-state="playing"])[data-expanded="false"] .af-ambient__pill-title,
+    .af-ambient:not([data-state="playing"])[data-expanded="false"] .af-ambient__chevron {
+      display: none;
+    }
+
     .af-ambient__pill-title {
-      max-width: 13ch;
+      max-width: min(30ch, 52vw);
     }
   }
   @media (max-width: 768px) {

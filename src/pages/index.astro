@@ -104,9 +104,12 @@ const toolboxCards = [
         <div class="af-lab-mini__art af-lab-mini__art--obs" aria-hidden="true">
           <svg viewBox="0 0 280 96" width="280" height="96">
             <rect x="0" y="0" width="280" height="96" fill="#0B0D10" />
-            <line x1="16" y1="26" x2="264" y2="26" stroke="rgba(255,255,255,0.08)" />
-            <line x1="16" y1="52" x2="264" y2="52" stroke="rgba(255,255,255,0.08)" />
-            <line x1="16" y1="76" x2="264" y2="76" stroke="rgba(255,255,255,0.08)" />
+            <path d="M16 26H264 M16 52H264 M16 76H264 M16 16V77 M65 16V77 M115 16V77 M165 16V77 M215 16V77 M264 16V77"
+              fill="none" stroke="#A8BBC9" stroke-opacity="0.22" stroke-width="0.65" />
+            <g fill="#A8BBC9" font-family="var(--font-mono)" font-size="7" letter-spacing="1">
+              <text x="16" y="12">VRAM</text>
+              <text x="264" y="89" text-anchor="end">TIMELINE</text>
+            </g>
             <rect x="20" y="18" width="96" height="10" rx="2" fill="#38C6B8" opacity="0.85" />
             <rect x="122" y="18" width="74" height="10" rx="2" fill="#E5A448" opacity="0.9" />
             <rect x="20" y="44" width="154" height="10" rx="2" fill="#60A5FA" opacity="0.8" />
@@ -283,6 +286,7 @@ const toolboxCards = [
 
   .af-console-hero__title {
     max-width: 16ch;
+    text-wrap: balance;
     font-size: clamp(2.35rem, 4.8vw, 3.9rem);
     line-height: 1.05;
     letter-spacing: -0.025em;
@@ -515,7 +519,7 @@ const toolboxCards = [
     line-height: 1.45;
     color: var(--text-secondary);
     display: -webkit-box;
-    -webkit-line-clamp: 1;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
