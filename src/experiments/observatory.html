@@ -296,6 +296,7 @@
   let previousFrame = null;
   let lastSecond = -1;
   let lastPhase = -1;
+  let disposed = false;
   const stamp = (seconds) => [Math.floor(seconds / 60), seconds % 60].map((part) => String(part).padStart(2, '0')).join(':');
 
   function draw(state) {
@@ -418,6 +419,7 @@
   }
 
   function render(force = false) {
+    if (disposed) return;
     const state = sample(time);
     if (!force && state.readingAt === lastSecond) return;
     lastSecond = state.readingAt;
@@ -462,6 +464,7 @@
   }
 
   function tick(now) {
+    if (disposed) return;
     if (previousFrame !== null) {
       time = Math.min(duration, time + (now - previousFrame) * Number(speed.value) / 1000);
     }
@@ -491,13 +494,26 @@
   for (const button of eventButtons) {
     button.addEventListener('click', () => jump(phases[Number(button.dataset.phase)].at));
   }
-  document.addEventListener('visibilitychange', () => {
+  const onVisibilityChange = () => {
     if (document.hidden && frame !== null) pause();
-  });
+  };
+  const onThemeChange = () => render(true);
+  document.addEventListener('visibilitychange', onVisibilityChange);
   render();
-  document.addEventListener('noc-theme-change', () => render(true));
-  if ('ResizeObserver' in window) new ResizeObserver(() => render(true)).observe(canvas);
-  else window.addEventListener('resize', () => render(true));
+  document.addEventListener('noc-theme-change', onThemeChange);
+  const resizeObserver = 'ResizeObserver' in window ? new ResizeObserver(onThemeChange) : null;
+  if (resizeObserver) resizeObserver.observe(canvas);
+  else window.addEventListener('resize', onThemeChange);
+  document.addEventListener('astro:before-swap', () => {
+    disposed = true;
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    previousFrame = null;
+    resizeObserver?.disconnect();
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    document.removeEventListener('noc-theme-change', onThemeChange);
+    window.removeEventListener('resize', onThemeChange);
+  }, { once: true });
 })();
 </script>
 </body>

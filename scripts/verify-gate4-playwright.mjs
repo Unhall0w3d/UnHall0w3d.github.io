@@ -18,6 +18,7 @@ import http from "node:http";
 import path from "node:path";
 import { checkFoldNavigation } from "./check-fold-navigation.mjs";
 import { checkAftertoneNavigation } from "./check-aftertone-navigation.mjs";
+import { checkKestrelNavigation, checkObservatoryNavigation } from "./check-observatory-kestrel-navigation.mjs";
 import { chromium } from "playwright";
 
 const ROOT = process.cwd();
@@ -301,6 +302,8 @@ try {
 
   await checkAftertoneNavigation(browser, origin);
   await checkFoldNavigation(browser, origin);
+  await checkObservatoryNavigation(browser, origin);
+  await checkKestrelNavigation(browser, origin);
 
   // 2. Full Keyboard-Only Acceptance Test (⌘K Pagefind search "BLF", theme switch, ambient toggle, Toolbox downloads)
   {
