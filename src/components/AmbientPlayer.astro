@@ -433,6 +433,7 @@
     display: inline-flex;
     align-items: center;
     height: 36px;
+    max-width: 280px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-strong);
     background: color-mix(in srgb, var(--bg-surface-elevated) 92%, transparent);
@@ -471,6 +472,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    min-width: 0;
     height: 100%;
     padding: 0 0.75rem 0 0.6rem;
     border: 0;
@@ -482,7 +484,8 @@
   }
 
   .af-ambient__pill-title {
-    max-width: 18ch;
+    min-width: 0;
+    max-width: 28ch;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -702,6 +705,10 @@
     .af-ambient {
       right: 0.75rem;
       bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .af-ambient__pill {
+      max-width: calc(100vw - 1.5rem);
     }
 
     .af-ambient:not([data-state="playing"])[data-expanded="false"] .af-ambient__pill-title,

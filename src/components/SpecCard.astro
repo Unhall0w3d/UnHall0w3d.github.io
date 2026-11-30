@@ -32,8 +32,9 @@ const headingId = id ? `${id}-title` : undefined;
       <h3 id={headingId} class="af-spec-card__title">
         {href ? <a href={href}>{title}</a> : title}
       </h3>
-      <div class="af-spec-card__badges">
+      <div class="af-spec-card__badges" data-pagefind-ignore>
         {version && <Badge variant="neutral" preserveCase>{version}</Badge>}
+        {version && postureLabel && " "}
         {postureLabel && <Badge variant={postureVariant} pill>{postureLabel}</Badge>}
       </div>
     </div>
@@ -45,16 +46,20 @@ const headingId = id ? `${id}-title` : undefined;
   </div>
 
   {Astro.slots.has("footer") && (
-    <footer class="af-spec-card__footer">
+    <footer class="af-spec-card__footer" data-pagefind-ignore>
       <slot name="footer" />
     </footer>
   )}
+
+  <slot name="drawer" />
 </article>
 
 <style is:global>
   .af-spec-card {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     background: var(--bg-surface);
@@ -118,8 +123,6 @@ const headingId = id ? `${id}-title` : undefined;
     padding: 0.85rem 1.25rem;
     border-top: 1px solid var(--border-subtle);
     background: var(--bg-surface-elevated);
-    border-bottom-left-radius: var(--radius-md);
-    border-bottom-right-radius: var(--radius-md);
     display: flex;
     flex-wrap: wrap;
     align-items: center;

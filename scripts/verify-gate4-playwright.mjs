@@ -268,6 +268,155 @@ try {
           failures.push(`${label} broken images: ${brokenImgs.join(", ")}`);
         }
 
+        // Verify SiteHeader 0.94 alpha + blur(12px)
+        const headerStyle = await page.locator(".noc-bar").evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return {
+            bg: cs.backgroundColor,
+            blur: cs.backdropFilter || cs.webkitBackdropFilter || ""
+          };
+        });
+        if (!/(?:\/\s*|,\s*)0\.94\)/.test(headerStyle.bg) || !headerStyle.blur.includes("blur(12px)")) {
+          failures.push(`${label} unexpected .noc-bar style: ${JSON.stringify(headerStyle)}`);
+        }
+
+        // Verify article prose h2/h3 calm editorial typography (no uppercase)
+        if (route.path.startsWith("/20")) {
+          const headingMetrics = await page.evaluate(() => {
+            const h2 = document.querySelector(".af-article__prose h2");
+            const h3 = document.querySelector(".af-article__prose h3");
+            const h2Style = h2 ? getComputedStyle(h2) : null;
+            const h3Style = h3 ? getComputedStyle(h3) : null;
+            return {
+              h2Exists: Boolean(h2),
+              h2Transform: h2Style?.textTransform ?? null,
+              h2FontSize: h2Style ? parseFloat(h2Style.fontSize) : 0,
+              h2LineHeightRatio: h2Style ? parseFloat(h2Style.lineHeight) / parseFloat(h2Style.fontSize) : 0,
+              h3Transform: h3Style?.textTransform ?? "none"
+            };
+          });
+          if (
+            !headingMetrics.h2Exists ||
+            headingMetrics.h2Transform !== "none" ||
+            headingMetrics.h3Transform !== "none" ||
+            headingMetrics.h2FontSize < 21.5 ||
+            headingMetrics.h2FontSize > 28.5 ||
+            Math.abs(headingMetrics.h2LineHeightRatio - 1.25) > 0.03
+          ) {
+            failures.push(`${label} unexpected prose heading metrics: ${JSON.stringify(headingMetrics)}`);
+          }
+        }
+
+        // Verify AmbientPlayer desktop full title vs mobile compact pill + mobile footer clearance
+        if (route.path === "/") {
+          const pillCheck = await page.evaluate(() => {
+            const pill = document.querySelector(".af-ambient__pill");
+            const title = document.querySelector(".af-ambient__pill-title");
+            if (!pill || !title) return null;
+            const titleStyle = getComputedStyle(title);
+            return {
+              pillWidth: pill.getBoundingClientRect().width,
+              text: title.textContent?.trim() ?? "",
+              display: titleStyle.display,
+              scrollWidth: title.scrollWidth,
+              clientWidth: title.clientWidth
+            };
+          });
+          if (!pillCheck) {
+            failures.push(`${label} missing .af-ambient__pill`);
+          } else if (vp.width >= 640) {
+            if (
+              pillCheck.text !== "Rooms Between Seconds" ||
+              pillCheck.display === "none" ||
+              pillCheck.scrollWidth > pillCheck.clientWidth ||
+              pillCheck.pillWidth > 280.5
+            ) {
+              failures.push(`${label} desktop AmbientPlayer pill truncated or out of bounds: ${JSON.stringify(pillCheck)}`);
+            }
+          } else if (pillCheck.display !== "none") {
+            failures.push(`${label} mobile idle AmbientPlayer pill should hide title: ${JSON.stringify(pillCheck)}`);
+          }
+        }
+
+        // Verify mobile footer clearance above fixed AmbientPlayer
+        if (vp.width === 390 && (route.path === "/" || route.path === "/tools.html" || route.path === "/experiments/aftertone.html")) {
+          const clearance = await page.evaluate(() => {
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+            const footerLinks = document.querySelector("footer.site-footer .footer-links");
+            const pill = document.querySelector(".af-ambient__pill");
+            const linksRect = footerLinks?.getBoundingClientRect();
+            const pillRect = pill?.getBoundingClientRect();
+            window.scrollTo({ top: 0, behavior: "instant" });
+            return {
+              linksBottom: linksRect ? linksRect.bottom : 0,
+              pillTop: pillRect ? pillRect.top : 0
+            };
+          });
+          if (clearance.linksBottom > clearance.pillTop) {
+            failures.push(`${label} mobile footer links overlap fixed AmbientPlayer: ${JSON.stringify(clearance)}`);
+          }
+        }
+
+        // Verify Tools SHA-256 inline drawers stay 100% inside viewport and below sticky header
+        if (route.path === "/tools.html") {
+          await page.evaluate(() => {
+            window.location.hash = "#speed-dial-audit";
+          });
+          const targetDrawer = page.locator("#speed-dial-audit .af-sha-drawer");
+          await targetDrawer.locator("summary").click();
+          const shaAnchorBounds = await page.evaluate(() => {
+            const headerEl = document.querySelector(".noc-bar");
+            const triggerEl = document.querySelector("#speed-dial-audit .af-sha-trigger");
+            const panelEl = document.querySelector("#speed-dial-audit .af-sha-panel");
+            if (!headerEl || !triggerEl || !panelEl) return null;
+            const header = headerEl.getBoundingClientRect();
+            const trigger = triggerEl.getBoundingClientRect();
+            const panel = panelEl.getBoundingClientRect();
+            return {
+              headerBottom: header.bottom,
+              triggerTop: trigger.top,
+              panelTop: panel.top,
+              panelLeft: panel.left,
+              panelRight: panel.right,
+              innerWidth: window.innerWidth,
+              scrollWidth: document.documentElement.scrollWidth
+            };
+          });
+          if (
+            !shaAnchorBounds ||
+            shaAnchorBounds.panelLeft < 0 ||
+            shaAnchorBounds.panelRight > shaAnchorBounds.innerWidth ||
+            shaAnchorBounds.triggerTop < shaAnchorBounds.headerBottom ||
+            shaAnchorBounds.panelTop < shaAnchorBounds.headerBottom ||
+            shaAnchorBounds.scrollWidth > shaAnchorBounds.innerWidth
+          ) {
+            failures.push(`${label} opened #speed-dial-audit SHA-256 drawer out of viewport/header bounds: ${JSON.stringify(shaAnchorBounds)}`);
+          }
+
+          // Open all SHA-256 drawers and confirm zero horizontal overflow across all cards
+          const allDrawersBounds = await page.evaluate(() => {
+            const drawers = [...document.querySelectorAll("details.af-sha-drawer")];
+            for (const d of drawers) d.open = true;
+            const panels = drawers.map((d) => {
+              const p = d.querySelector(".af-sha-panel");
+              const r = p ? p.getBoundingClientRect() : { left: -1, right: Infinity };
+              return { left: r.left, right: r.right };
+            });
+            const scrollWidth = document.documentElement.scrollWidth;
+            const innerWidth = window.innerWidth;
+            for (const d of drawers) d.open = false;
+            window.scrollTo(0, 0);
+            return { count: drawers.length, panels, scrollWidth, innerWidth };
+          });
+          if (
+            allDrawersBounds.count === 0 ||
+            allDrawersBounds.scrollWidth > allDrawersBounds.innerWidth ||
+            allDrawersBounds.panels.some((p) => p.left < 0 || p.right > allDrawersBounds.innerWidth)
+          ) {
+            failures.push(`${label} all-open SHA-256 drawers overflowed viewport: ${JSON.stringify(allDrawersBounds)}`);
+          }
+        }
+
         if (cellErrors.length > 0) {
           failures.push(`${label} runtime errors: ${cellErrors.join(" | ")}`);
         }
@@ -362,10 +511,19 @@ try {
 
     // Search for "BLF" via Pagefind WASM
     await page.keyboard.type("BLF");
+    await dialog.getByText("Matching Signals", { exact: true }).waitFor({ state: "visible", timeout: 5000 });
     await page.locator('#af-cmd-results a.af-cmd__item[href*="blf"]').first().waitFor({
       state: "visible",
       timeout: 5000
     });
+
+    const blfSnippets = await page.locator("#af-cmd-results .af-cmd__item-excerpt").allTextContents();
+    if (
+      blfSnippets.length === 0 ||
+      blfSnippets.some((txt) => /v\d+\.\d+.*(?:PREVIEW|READ-ONLY|OBSERVE|REFERENCE)|\d{4}-\d{2}-\d{2}(?:READ-ONLY|REFERENCE)/.test(txt))
+    ) {
+      failures.push(`[keyboard] Dirty or missing Pagefind BLF snippets: ${JSON.stringify(blfSnippets)}`);
+    }
 
     // Navigate to first Pagefind result using Enter and wait for ClientRouter swap to settle
     await page.keyboard.press("Enter");

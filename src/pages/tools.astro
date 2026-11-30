@@ -52,7 +52,7 @@ const entries = tools.map((tool) => {
       <p class="af-tools-intro__deck">
         Inspect the safety posture, platform requirements, and validation boundaries before running any procedure in your environment.
       </p>
-      <details class="af-attest-box">
+      <details class="af-attest-box" data-pagefind-ignore>
         <summary>Verify a downloaded ZIP with GitHub CLI attestation</summary>
         <p>
           Replace <code>package.zip</code> with the downloaded archive name to cryptographically verify release provenance:
@@ -61,7 +61,7 @@ const entries = tools.map((tool) => {
       </details>
     </div>
 
-    <nav class="af-tools-jump" aria-label="Tool categories">
+    <nav class="af-tools-jump" aria-label="Tool categories" data-pagefind-ignore>
       {toolGroups.map((group) => (
         <a href={`#${group.id}`}>
           <span>{group.title}</span>
@@ -107,8 +107,8 @@ const entries = tools.map((tool) => {
                   Read Guide →
                 </a>
 
-                <div class="af-spec-actions">
-                  {tool.downloads && (
+                {tool.downloads && (
+                  <div class="af-spec-actions">
                     <nav class="af-download-chips" aria-label={`${tool.title} downloads`}>
                       {tool.downloads.map((download) => (
                         <a class="af-dl-chip" href={download.href} download>
@@ -116,47 +116,57 @@ const entries = tools.map((tool) => {
                         </a>
                       ))}
                     </nav>
-                  )}
-
-                  {(tool.zipHash || tool.checksumLines.length > 0) && (
-                    <details class="af-sha-popover">
-                      <summary class="af-sha-trigger">SHA-256 ▾</summary>
-                      <div class="af-sha-panel">
-                        {tool.zipHash && (
-                          <div class="af-sha-primary">
-                            <div class="af-sha-primary__head">
-                              <span>{tool.zipHash.filename}</span>
-                              <button
-                                type="button"
-                                class="af-sha-copy"
-                                data-copy-sha={tool.zipHash.sha256}
-                              >
-                                Copy SHA-256
-                              </button>
-                            </div>
-                            <code>{tool.zipHash.sha256}</code>
-                          </div>
-                        )}
-                        {tool.checksumLines.length > 0 && (
-                          <div class="af-sha-manifest">
-                            <div class="af-sha-primary__head">
-                              <span>SHA256SUMS.txt ({tool.checksumLines.length} entries)</span>
-                              <button
-                                type="button"
-                                class="af-sha-copy"
-                                data-copy-sha={tool.checksumLines.join("\n")}
-                              >
-                                Copy All
-                              </button>
-                            </div>
-                            <pre><code>{tool.checksumLines.join("\n")}</code></pre>
-                          </div>
-                        )}
-                      </div>
-                    </details>
-                  )}
-                </div>
+                  </div>
+                )}
               </Fragment>
+
+              {(tool.zipHash || tool.checksumLines.length > 0) && (
+                <details slot="drawer" class="af-sha-drawer" data-pagefind-ignore>
+                  <summary class="af-sha-trigger">
+                    <span class="af-sha-trigger__label">SHA-256 // Package Verification</span>
+                    <span class="af-sha-trigger__meta">
+                      <span>
+                        {tool.zipHash
+                          ? `${tool.zipHash.filename}${tool.checksumLines.length > 0 ? ` · ${tool.checksumLines.length} entries` : ""}`
+                          : `SHA256SUMS.txt · ${tool.checksumLines.length} entries`}
+                      </span>
+                      <span class="af-sha-trigger__chevron" aria-hidden="true">▾</span>
+                    </span>
+                  </summary>
+                  <div class="af-sha-panel">
+                    {tool.zipHash && (
+                      <div class="af-sha-primary">
+                        <div class="af-sha-primary__head">
+                          <span>{tool.zipHash.filename}</span>
+                          <button
+                            type="button"
+                            class="af-sha-copy"
+                            data-copy-sha={tool.zipHash.sha256}
+                          >
+                            Copy SHA-256
+                          </button>
+                        </div>
+                        <code>{tool.zipHash.sha256}</code>
+                      </div>
+                    )}
+                    {tool.checksumLines.length > 0 && (
+                      <div class="af-sha-manifest">
+                        <div class="af-sha-primary__head">
+                          <span>SHA256SUMS.txt ({tool.checksumLines.length} entries)</span>
+                          <button
+                            type="button"
+                            class="af-sha-copy"
+                            data-copy-sha={tool.checksumLines.join("\n")}
+                          >
+                            Copy All
+                          </button>
+                        </div>
+                        <pre><code>{tool.checksumLines.join("\n")}</code></pre>
+                      </div>
+                    )}
+                  </div>
+                </details>
+              )}
             </SpecCard>
           ))}
       </div>
@@ -344,8 +354,7 @@ const entries = tools.map((tool) => {
     gap: 0.4rem;
   }
 
-  .af-dl-chip,
-  .af-sha-trigger {
+  .af-dl-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
@@ -360,47 +369,106 @@ const entries = tools.map((tool) => {
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
-    list-style: none;
-  }
-
-  .af-sha-trigger::-webkit-details-marker {
-    display: none;
   }
 
   .af-dl-chip span {
     color: var(--accent-verified-ink);
   }
 
-  .af-dl-chip:hover,
-  .af-sha-trigger:hover {
+  .af-dl-chip:hover {
     border-color: var(--accent-signal);
     color: var(--accent-signal-ink);
   }
 
-  .af-sha-popover {
-    position: relative;
+  .af-sha-drawer {
+    min-width: 0;
+    width: 100%;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+  }
+
+  .af-sha-trigger {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    width: 100%;
+    padding: 0.6rem 1.25rem;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .af-sha-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .af-sha-trigger:hover {
+    background: var(--bg-surface-elevated);
+    color: var(--accent-signal-ink);
+  }
+
+  .af-sha-trigger__label {
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .af-sha-trigger:hover .af-sha-trigger__label {
+    color: var(--accent-signal-ink);
+  }
+
+  .af-sha-trigger__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    color: var(--text-muted);
+  }
+
+  .af-sha-trigger__chevron {
+    display: inline-block;
+    transition: transform 140ms ease;
+    color: var(--accent-signal-ink);
+  }
+
+  .af-sha-drawer[open] .af-sha-trigger {
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface-elevated);
+  }
+
+  .af-sha-drawer[open] .af-sha-trigger__chevron {
+    transform: rotate(180deg);
   }
 
   .af-sha-panel {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 0.45rem);
-    z-index: 25;
-    width: min(30rem, calc(100vw - 2.5rem));
-    padding: 0.85rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-md);
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.85rem 1.25rem 1rem;
     background: var(--bg-surface);
     color: var(--text-primary);
     display: grid;
     gap: 0.75rem;
   }
 
+  .af-sha-primary,
+  .af-sha-manifest {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .af-sha-primary__head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.35rem 0.5rem;
     margin-bottom: 0.35rem;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
@@ -421,6 +489,7 @@ const entries = tools.map((tool) => {
   .af-sha-primary code,
   .af-sha-manifest pre {
     display: block;
+    max-width: 100%;
     margin: 0;
     padding: 0.5rem 0.65rem;
     overflow-x: auto;
@@ -453,10 +522,9 @@ const entries = tools.map((tool) => {
       grid-template-columns: 1fr;
     }
 
+    .af-sha-trigger,
     .af-sha-panel {
-      position: static;
-      width: 100%;
-      margin-top: 0.5rem;
+      padding-inline: 1rem;
     }
   }
 </style>

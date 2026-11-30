@@ -48,6 +48,7 @@ export function renderSiteFooterHtml(year = new Date().getFullYear()): string {
     <a href="/feed.xml">RSS</a>
     <a href="/privacypolicy.html">Privacy</a>
     <a href="${site.social.github}">GitHub</a>
+    <a href="${site.social.kofi}" rel="noopener noreferrer">Ko-fi</a>
   </nav>
 </footer>`;
 }

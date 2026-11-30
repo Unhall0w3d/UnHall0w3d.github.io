@@ -74,12 +74,12 @@ const experiments = [
             <a href={`/experiments/${exp.slug}.html`}>{exp.name}</a>
           </h2>
           <p class="af-lab-card__brief">{exp.brief}</p>
-          <div class="af-lab-card__tags">
+          <div class="af-lab-card__tags" data-pagefind-ignore>
             {exp.tags.map((tag) => (
               <Badge variant="neutral" pill>{tag}</Badge>
             ))}
           </div>
-          <div class="af-lab-card__cta-wrap">
+          <div class="af-lab-card__cta-wrap" data-pagefind-ignore>
             <a class="button button-primary" href={`/experiments/${exp.slug}.html`}>
               Launch Instrument →
             </a>

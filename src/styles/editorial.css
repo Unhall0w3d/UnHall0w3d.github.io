@@ -78,6 +78,26 @@ body {
   line-height: 1.7;
 }
 
+.prose h2,
+.prose h3 {
+  text-transform: none;
+  color: var(--text-primary);
+}
+
+.prose h2 {
+  margin: 2.5rem 0 0.9rem;
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.prose h3 {
+  margin: 1.9rem 0 0.7rem;
+  font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
 .prose code:not(pre code) {
   font-family: var(--font-mono);
   font-size: 0.88em;
