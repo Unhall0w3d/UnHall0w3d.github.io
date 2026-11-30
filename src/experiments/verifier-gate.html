@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="en" data-theme="aftertone">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E1013">
+  <title>Verifier Gate — NOC Thoughts</title>
+  <meta name="description" content="Simulate twenty-four generations of language model recursive self-improvement across model collapse, proxy reward hacking, greedy verifiers, and stepping-stone archives.">
+  <link rel="canonical" href="https://nocthoughts.com/experiments/verifier-gate.html">
+  <link rel="stylesheet" href="/assets/site-header.css">
+  <link rel="stylesheet" href="/assets/experiment-theme.css">
+  <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" sizes="any" data-site-icon />
+  <script src="/assets/site-theme.js"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-canvas, var(--noc-surface, #0E1013));
+      color: var(--text-primary, var(--noc-text, #ECEEF2));
+    }
+
+    .vg-workbench,
+    dialog#guideDialog {
+      --vg-surface: var(--bg-surface, var(--experiment-panel, #15181D));
+      --vg-elevated: var(--bg-surface-elevated, var(--experiment-raised, #1C2028));
+      --vg-code: var(--bg-code, #0B0D10);
+      --vg-line: var(--border-subtle, var(--experiment-line, rgba(255, 255, 255, 0.09)));
+      --vg-line-strong: var(--border-strong, rgba(255, 255, 255, 0.18));
+      --vg-ink: var(--text-primary, var(--noc-text, #ECEEF2));
+      --vg-secondary: var(--text-secondary, var(--noc-muted, #9CA3AF));
+      --vg-muted: var(--text-muted, var(--noc-muted, #848D9C));
+      --vg-signal: var(--accent-signal, var(--noc-accent, #E5A448));
+      --vg-signal-ink: var(--accent-signal-ink, var(--vg-signal));
+      --vg-verified: var(--accent-verified, var(--noc-verified, #38C6B8));
+      --vg-verified-ink: var(--accent-verified-ink, var(--vg-verified));
+      --vg-danger: var(--accent-danger, #E05D5D);
+      --vg-display: var(--font-display, "Space Grotesk", "Inter", system-ui, sans-serif);
+      --vg-sans: var(--font-sans, "Inter", system-ui, sans-serif);
+      --vg-mono: var(--font-mono, "JetBrains Mono", ui-monospace, SFMono-Regular, monospace);
+      --vg-radius: var(--radius-md, 6px);
+      --vg-radius-sm: var(--radius-sm, 4px);
+    }
+
+    html[data-theme="paper"] .vg-workbench,
+    html[data-theme="paper"] dialog#guideDialog {
+      --vg-code: #EDEAE2;
+    }
+
+    /* Expose matching CSS custom properties on :root only as fallback if tokens.css is absent */
+    :root:not([style]) {
+      --vg-ready: 1;
+    }
+
+    .vg-workbench,
+    .vg-workbench *,
+    .vg-workbench *::before,
+    .vg-workbench *::after,
+    dialog#guideDialog,
+    dialog#guideDialog * {
+      box-sizing: border-box;
+    }
+
+    .vg-workbench {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: clamp(14px, 2.2vw, 26px) clamp(14px, 2.8vw, 36px) clamp(28px, 4vw, 48px);
+      color: var(--vg-ink);
+      font-family: var(--vg-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      grid-template-areas:
+        "intro     intro"
+        "status    status"
+        "preset    preset"
+        "stage     inspector"
+        "provenance provenance";
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .vg-workbench > * {
+      min-width: 0;
+    }
+
+    .vg-sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .vg-workbench .mono,
+    .vg-workbench output,
+    .vg-workbench .vg-badge,
+    .vg-workbench .panel-tag,
+    .vg-workbench .preset-num,
+    .vg-workbench .gen-readout,
+    .vg-workbench .row-label,
+    dialog#guideDialog .mono,
+    dialog#guideDialog .mono-inline {
+      font-family: var(--vg-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .vg-workbench .display,
+    .vg-workbench h1,
+    .vg-workbench h2,
+    .vg-workbench h3,
+    dialog#guideDialog h2,
+    dialog#guideDialog h3 {
+      font-family: var(--vg-display);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin: 0;
+    }
+
+    .vg-workbench :focus-visible,
+    dialog#guideDialog :focus-visible {
+      outline: 2px solid var(--vg-signal);
+      outline-offset: 2px;
+    }
+
+    .vg-intro {
+      grid-area: intro;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--vg-line);
+    }
+
+    .vg-intro__copy {
+      min-width: 0;
+    }
+
+    .vg-kicker {
+      margin: 0 0 6px;
+      font-family: var(--vg-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vg-signal-ink);
+    }
+
+    .vg-intro h1 {
+      font-size: clamp(2rem, 4.4vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.04;
+      margin: 0 0 6px;
+    }
+
+    .vg-deck {
+      margin: 0;
+      max-width: 64ch;
+      color: var(--vg-secondary);
+      font-size: clamp(0.92rem, 1.1vw, 1.02rem);
+      line-height: 1.5;
+    }
+
+    .vg-intro__meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .vg-arch {
+      text-align: right;
+      font-family: var(--vg-mono);
+      font-size: 11px;
+      color: var(--vg-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .vg-arch b {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--vg-ink);
+    }
+
+    .vg-workbench button,
+    dialog#guideDialog button {
+      font-family: var(--vg-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--vg-ink);
+      background: var(--vg-surface);
+      border: 1px solid var(--vg-line-strong);
+      border-radius: var(--vg-radius-sm);
+      padding: 8px 13px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      min-width: 0;
+    }
+
+    .vg-workbench button:hover,
+    dialog#guideDialog button:hover {
+      border-color: var(--vg-signal);
+      color: var(--vg-signal);
+    }
+
+    .vg-workbench button[aria-pressed="true"] {
+      background: var(--vg-elevated);
+      border-color: var(--vg-signal);
+      color: var(--vg-signal);
+    }
+
+    .status-tray {
+      grid-area: status;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+      padding: 9px 12px;
+      background: var(--vg-surface);
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius);
+    }
+
+    .tray-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .vg-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border: 1px solid var(--vg-line-strong);
+      border-radius: var(--vg-radius-sm);
+      background: var(--vg-elevated);
+      color: var(--vg-signal);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .gen-readout {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--vg-ink);
+      background: var(--vg-code);
+      border: 1px solid var(--vg-line-strong);
+      border-radius: var(--vg-radius-sm);
+      min-width: 114px;
+    }
+
+    .preset-bar {
+      grid-area: preset;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .preset-bar button {
+      text-align: left;
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-color: var(--vg-line);
+    }
+
+    .preset-bar button .preset-num {
+      color: var(--vg-muted);
+      font-weight: 700;
+      font-size: 11px;
+      flex: 0 0 auto;
+    }
+
+    .stage {
+      grid-area: stage;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .lineage-panel,
+    .telemetry-panel {
+      background: var(--vg-surface);
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--vg-line);
+    }
+
+    .panel-head h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .panel-tag {
+      color: var(--vg-muted);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+    }
+
+    .canvas-frame {
+      background: var(--vg-code);
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius-sm);
+      padding: 6px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .vg-workbench canvas#lineageCanvas,
+    .vg-workbench canvas#telemetryCanvas {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius-sm);
+      background: var(--vg-code);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .vg-workbench canvas#lineageCanvas {
+      height: 320px;
+    }
+
+    .vg-workbench canvas#telemetryCanvas {
+      height: 240px;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--vg-muted);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .inspector {
+      grid-area: inspector;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .inspector-section {
+      background: var(--vg-surface);
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius);
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .inspector-section h3 {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--vg-line);
+    }
+
+    .param {
+      display: grid;
+      grid-template-columns: 1fr 44px;
+      grid-template-areas: "label output" "input input";
+      align-items: center;
+      gap: 6px 10px;
+      margin-bottom: 11px;
+    }
+
+    .param label {
+      grid-area: label;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--vg-secondary);
+    }
+
+    .param output {
+      grid-area: output;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--vg-signal-ink);
+      text-align: right;
+    }
+
+    .param input[type="range"] {
+      grid-area: input;
+      width: 100%;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--vg-signal);
+      cursor: pointer;
+    }
+
+    .vg-workbench #resetBtn {
+      width: 100%;
+      margin-top: 4px;
+      letter-spacing: 0.06em;
+    }
+
+    .metrics {
+      margin: 0;
+      display: grid;
+      gap: 7px;
+    }
+
+    .metric {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 9px;
+      background: var(--vg-code);
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius-sm);
+    }
+
+    .metric dt {
+      color: var(--vg-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .metric output {
+      color: var(--vg-verified-ink);
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .node-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+
+    .node-meta p#nodeTitle {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .node-meta #nodeStatus {
+      font-size: 10px;
+      padding: 3px 7px;
+    }
+
+    .node-rows {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .node-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      background: var(--vg-code);
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius-sm);
+    }
+
+    .node-row .row-label {
+      color: var(--vg-muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .node-row output {
+      color: var(--vg-ink);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .node-note {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--vg-secondary);
+      border-left: 2px solid var(--vg-signal);
+      padding-left: 9px;
+    }
+
+    /* Provenance Credit, Collapsible Build Log & Reproducible Input Prompt */
+    .vg-provenance {
+      grid-area: provenance;
+      margin-top: 4px;
+      padding-top: 14px;
+      border-top: 1px solid var(--vg-line);
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .vg-credit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: var(--vg-surface);
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius-sm);
+      font-family: var(--vg-mono);
+      font-size: 11.5px;
+      color: var(--vg-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    .vg-credit strong {
+      color: var(--vg-ink);
+      font-weight: 600;
+    }
+
+    .vg-credit__sep {
+      color: var(--vg-muted);
+      margin: 0 6px;
+    }
+
+    .vg-credit__meta {
+      color: var(--vg-muted);
+      font-size: 11px;
+    }
+
+    .vg-drawers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .vg-drawer {
+      background: var(--vg-surface);
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .vg-drawer summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-family: var(--vg-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--vg-ink);
+      user-select: none;
+    }
+
+    .vg-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .vg-drawer summary:hover {
+      color: var(--vg-signal);
+    }
+
+    .vg-drawer summary .vg-drawer__hint {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--vg-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .vg-drawer summary::after {
+      content: "+";
+      font-family: var(--vg-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--vg-signal);
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+
+    .vg-drawer[open] summary {
+      border-bottom: 1px solid var(--vg-line);
+      background: var(--vg-elevated);
+    }
+
+    .vg-drawer[open] summary::after {
+      content: "−";
+    }
+
+    .vg-drawer__body {
+      padding: 12px 14px 14px;
+      display: grid;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--vg-secondary);
+      min-width: 0;
+    }
+
+    .vg-drawer__body p {
+      margin: 0;
+    }
+
+    .vg-log-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .vg-log-item {
+      padding: 9px 11px;
+      background: var(--vg-code);
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius-sm);
+      min-width: 0;
+    }
+
+    .vg-log-item__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .vg-log-item__title {
+      font-family: var(--vg-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--vg-ink);
+    }
+
+    .vg-log-tag {
+      font-family: var(--vg-mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 3px;
+      border: 1px solid var(--vg-line-strong);
+      color: var(--vg-verified);
+    }
+
+    .vg-log-tag--warn {
+      color: var(--vg-signal);
+    }
+
+    .vg-log-item p {
+      font-size: 12.25px;
+      line-height: 1.5;
+      color: var(--vg-secondary);
+    }
+
+    .vg-log-item p + p {
+      margin-top: 4px;
+    }
+
+    .vg-log-subhead {
+      margin: 4px 0 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--vg-line);
+      font-family: var(--vg-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--vg-ink);
+    }
+
+    .vg-fixes-list {
+      margin: 0;
+      padding-left: 16px;
+      display: grid;
+      gap: 5px;
+      font-size: 12.25px;
+      line-height: 1.5;
+      color: var(--vg-secondary);
+    }
+
+    .vg-fixes-list strong,
+    .vg-log-item strong {
+      color: var(--vg-ink);
+      font-weight: 600;
+    }
+
+    .vg-log-item code,
+    .vg-fixes-list code {
+      font-family: var(--vg-mono);
+      font-size: 0.9em;
+      color: var(--vg-ink);
+    }
+
+    .vg-prompt-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vg-prompt-toolbar span {
+      font-size: 12px;
+      color: var(--vg-muted);
+    }
+
+    .vg-workbench #copyPromptBtn {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+
+    .vg-prompt-box {
+      margin: 0;
+      padding: 11px 12px;
+      background: var(--vg-code);
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius-sm);
+      font-family: var(--vg-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--vg-ink);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 900px) {
+      .vg-drawers {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    dialog#guideDialog {
+      margin: auto;
+      max-width: min(740px, calc(100vw - 28px));
+      padding: 0;
+      background: var(--vg-surface);
+      color: var(--vg-ink);
+      border: 1px solid var(--vg-line-strong);
+      border-radius: var(--vg-radius);
+    }
+
+    dialog#guideDialog::backdrop {
+      background: rgba(8, 10, 14, 0.68);
+      backdrop-filter: blur(3px);
+    }
+
+    .guide-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--vg-line);
+    }
+
+    .guide-head h2 {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .guide-summary {
+      margin: 0;
+      padding: 14px 20px 6px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--vg-secondary);
+    }
+
+    .guide-steps {
+      margin: 0;
+      padding: 6px 20px 14px;
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+
+    .guide-step {
+      padding: 11px 14px;
+      background: var(--vg-elevated);
+      border: 1px solid var(--vg-line);
+      border-radius: var(--vg-radius-sm);
+    }
+
+    .guide-step h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--vg-signal);
+      margin-bottom: 4px;
+    }
+
+    .guide-step p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--vg-secondary);
+    }
+
+    dialog#guideDialog .mono-inline {
+      color: var(--vg-ink);
+      font-weight: 600;
+      font-size: 0.92em;
+    }
+
+    .guide-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 20px 16px;
+      border-top: 1px solid var(--vg-line);
+      font-size: 10.5px;
+      color: var(--vg-muted);
+    }
+
+    @media (max-width: 1060px) {
+      .vg-workbench {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "intro"
+          "status"
+          "preset"
+          "stage"
+          "inspector"
+          "provenance";
+      }
+
+      .preset-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .vg-workbench canvas#lineageCanvas {
+        height: 270px;
+      }
+
+      .vg-workbench canvas#telemetryCanvas {
+        height: 220px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .vg-arch {
+        display: none;
+      }
+
+      .vg-intro {
+        padding-bottom: 10px;
+        gap: 10px;
+      }
+
+      .vg-intro h1 {
+        font-size: clamp(1.75rem, 7.6vw, 2.25rem);
+      }
+
+      .vg-deck {
+        font-size: 0.9rem;
+        line-height: 1.4;
+      }
+
+      .preset-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .preset-bar button {
+        white-space: normal;
+      }
+
+      .vg-workbench button {
+        padding: 7px 10px;
+        font-size: 11px;
+      }
+
+      .gen-readout {
+        min-width: 98px;
+        padding: 7px 9px;
+        font-size: 11.5px;
+      }
+
+      .vg-workbench canvas#lineageCanvas {
+        height: 235px;
+      }
+
+      .vg-workbench canvas#telemetryCanvas {
+        height: 200px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .vg-workbench *,
+      dialog#guideDialog * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body><!-- SITE_HEADER -->
+  <main class="vg-workbench">
+    <div class="vg-intro">
+      <div class="vg-intro__copy">
+        <p class="vg-kicker">EXP // 05 · RECURSIVE SELF-IMPROVEMENT</p>
+        <h1>Verifier Gate</h1>
+        <p class="vg-deck">Trace twenty-four generations of language model self-modification across mode collapse, proxy gaming, and exogenous verification.</p>
+      </div>
+      <div class="vg-intro__meta">
+        <div class="vg-arch">ARCHIVE LOOP <b>25 GEN × 8 VARIANTS</b></div>
+        <button id="guideOpen" type="button" aria-haspopup="dialog" aria-controls="guideDialog">How it works</button>
+      </div>
+    </div>
+
+    <div class="status-tray">
+      <div class="tray-badges">
+        <span id="regimeBadge" class="vg-badge mono" aria-live="polite">REGIME // EFFECTIVE RECURSION</span>
+        <span id="specimen" class="vg-sr-only">EFFECTIVE RECURSION</span>
+      </div>
+      <div class="transport" role="group" aria-label="Transport controls">
+        <button id="playBtn" type="button" aria-pressed="false" aria-label="Play or pause generation playback G0 through G24">PLAY</button>
+        <button id="stepBtn" type="button" aria-label="Advance one generation">STEP +1</button>
+        <button id="seedBtn" type="button" aria-label="Cycle deterministic seed">Seed #1</button>
+        <output id="genReadout" class="mono gen-readout" aria-label="Current generation">GEN 24 / 24</output>
+      </div>
+    </div>
+
+    <div class="preset-bar" role="group" aria-label="Simulation presets">
+      <button type="button" data-preset="self-consuming" aria-pressed="false"><span class="preset-num mono">01</span> // Self-Consuming Loop</button>
+      <button type="button" data-preset="reward-hacking" aria-pressed="false"><span class="preset-num mono">02</span> // Unhinged Self-Reward</button>
+      <button type="button" data-preset="greedy-star" aria-pressed="false"><span class="preset-num mono">03</span> // Greedy Verifier (STaR)</button>
+      <button type="button" data-preset="darwin-archive" aria-pressed="true"><span class="preset-num mono">04</span> // Darwin Gödel Archive</button>
+    </div>
+
+    <div class="stage" aria-label="Workbench stage">
+      <section class="lineage-panel" aria-label="Generational lineage archive">
+        <div class="panel-head">
+          <h2 class="display">Generational Lineage</h2>
+          <span class="mono panel-tag">G0 → G24 · 8 CANDIDATES / GEN</span>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="lineageCanvas" tabindex="0" aria-label="Generational lineage archive graph. Click or use arrow keys to inspect variants." width="1280" height="320"></canvas>
+        </div>
+        <p class="hint">Teal nodes survive verification; crossed rings mark rejected proxy exploits. Click or use arrow keys to inspect any variant.</p>
+      </section>
+
+      <section class="telemetry-panel" aria-label="Capability, proxy, and diversity curves">
+        <div class="panel-head">
+          <h2 class="display">Telemetry</h2>
+          <span class="mono panel-tag">CAPABILITY u · PROXY û · DIVERSITY d</span>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="telemetryCanvas" tabindex="0" aria-label="Capability, proxy score, and diversity curves across generations. Click or drag to scrub generation." width="1280" height="240"></canvas>
+        </div>
+        <p class="hint">Solid trace: held-out capability u. Dashed trace: self-evaluated proxy û. Dotted trace: mode diversity d.</p>
+      </section>
+    </div>
+
+    <aside class="inspector" aria-label="Experiment inspector">
+      <section class="inspector-section" aria-label="Objective parameters">
+        <h3 class="display">Loop Parameters</h3>
+
+        <div class="param">
+          <label for="verifierInput">Verifier Strictness α</label>
+          <input id="verifierInput" type="range" min="0" max="1" step="0.01" value="0.88">
+          <output id="verifierOut" class="mono" for="verifierInput">0.88</output>
+        </div>
+
+        <div class="param">
+          <label for="archiveInput">Archive Diversity β</label>
+          <input id="archiveInput" type="range" min="0" max="1" step="0.01" value="0.85">
+          <output id="archiveOut" class="mono" for="archiveInput">0.85</output>
+        </div>
+
+        <div class="param">
+          <label for="mutationInput">Mutation Radius μ</label>
+          <input id="mutationInput" type="range" min="0.05" max="0.50" step="0.01" value="0.30">
+          <output id="mutationOut" class="mono" for="mutationInput">0.30</output>
+        </div>
+
+        <button id="resetBtn" type="button" aria-label="Reset to Darwin Gödel Archive defaults">RESET · DARWIN ARCHIVE</button>
+      </section>
+
+      <section class="inspector-section" aria-label="Summary metrics at active generation">
+        <h3 class="display">Summary · Active Gen</h3>
+        <dl class="metrics">
+          <div class="metric"><dt>True Capability u</dt><output id="metricTrueU" class="mono">0.000</output></div>
+          <div class="metric"><dt>Proxy Score û</dt><output id="metricProxyU" class="mono">0.000</output></div>
+          <div class="metric"><dt>Proxy Drift û − u</dt><output id="metricGap" class="mono">0.000</output></div>
+          <div class="metric"><dt>Mode Diversity d</dt><output id="metricDiversity" class="mono">0.000</output></div>
+        </dl>
+      </section>
+
+      <section class="inspector-section" aria-label="Selected node inspector">
+        <h3 class="display">Selected Variant</h3>
+        <div class="node-meta">
+          <p id="nodeTitle" class="display">G24 · Variant C0</p>
+          <span id="nodeStatus" class="vg-badge mono">FRONTIER LEADER</span>
+        </div>
+        <div class="node-rows">
+          <div class="node-row"><span class="row-label">Parent</span><output id="nodeParent" class="mono">—</output></div>
+          <div class="node-row"><span class="row-label">Scores</span><output id="nodeScores" class="mono">—</output></div>
+        </div>
+        <p id="nodeNote" class="node-note">Select a node in the lineage archive to inspect it.</p>
+      </section>
+    </aside>
+
+    <section class="vg-provenance" aria-label="Build attribution and experiment provenance">
+      <div class="vg-credit">
+        <span>
+          <strong>Designer / Architect</strong> — Gemini 4 Carbon
+          <span class="vg-credit__sep" aria-hidden="true">|</span>
+          <strong>Implementer</strong> — Inkling 2 Mini <span class="vg-credit__meta">(local SQ-10 via Pi + Strata)</span>
+        </span>
+        <span class="vg-credit__meta">4-PHASE SPEC HANDOFF + ARCHITECT REVIEW</span>
+      </div>
+
+      <div class="vg-drawers">
+        <details class="vg-drawer" id="buildLogDrawer">
+          <summary>
+            <span>Build Log</span>
+            <span class="vg-drawer__hint">4 Phases + Review Pass</span>
+          </summary>
+          <div class="vg-drawer__body">
+            <ol class="vg-log-list">
+              <li class="vg-log-item">
+                <div class="vg-log-item__head">
+                  <span class="vg-log-item__title">Phase 1 · HTML5 Workbench &amp; Theme Tokens</span>
+                  <span class="vg-log-tag">Clean Pass</span>
+                </div>
+                <p>Inkling authored <code>index.html</code> and <code>style.css</code> in a single pass with all 28 contract IDs, <code>1px</code> architectural grid rules, and Aftertone / Field Paper / Polar Night palettes.</p>
+              </li>
+              <li class="vg-log-item">
+                <div class="vg-log-item__head">
+                  <span class="vg-log-item__title">Phase 2 · Deterministic RSI Engine (sim.js)</span>
+                  <span class="vg-log-tag vg-log-tag--warn">Issue + Workaround</span>
+                </div>
+                <p><strong>Issue:</strong> Taking <code>max()</code> across 8 zero-mean draws added positive order-statistic drift (~<code>+0.78 × halfRange</code>/gen), pushing Greedy STaR to <code>1.00</code>. Even after negatively-centered draws hit all four preset curves, Inkling looped through 198 <code>bash</code> turns (triggering compaction) trying to nudge Seed 4 diversity from <code>0.443</code> over <code>0.50</code>.</p>
+                <p><strong>Workaround:</strong> Stopped the runaway session, kept the working <code>sim.js</code>, and restricted <code>pi</code> to <code>--tools read,write,edit</code> so shell verification stayed in the outer harness.</p>
+              </li>
+              <li class="vg-log-item">
+                <div class="vg-log-item__head">
+                  <span class="vg-log-item__title">Phase 3 · HiDPI Canvas Renderers (render.js)</span>
+                  <span class="vg-log-tag vg-log-tag--warn">Issue + Workaround</span>
+                </div>
+                <p><strong>Issue:</strong> Wrote valid <code>render.js</code> in 6 minutes, then planned to run <code>node --check</code>; finding <code>bash</code> absent from its tool schema, Inkling substituted fallback <code>read</code> calls on existing files until compaction fired.</p>
+                <p><strong>Workaround:</strong> Cancelled the post-write read loop and added an explicit prompt rule stating <code>bash</code> is disabled and forbidding post-write re-reads.</p>
+              </li>
+              <li class="vg-log-item">
+                <div class="vg-log-item__head">
+                  <span class="vg-log-item__title">Phase 4 · Controller &amp; Lifecycle (app.js)</span>
+                  <span class="vg-log-tag">Clean Pass · 5m</span>
+                </div>
+                <p>With the explicit no-<code>bash</code> and single-<code>write</code> guardrails in place, Inkling read only the spec and markup, wrote <code>app.js</code> in one call, and exited cleanly.</p>
+              </li>
+            </ol>
+
+            <h4 class="vg-log-subhead">Review Pass — Findings &amp; Architect Fixes</h4>
+            <ul class="vg-fixes-list">
+              <li><strong>Hover-scrub precedence bug (<code>app.js</code>):</strong> <code>!(e.buttons &amp; 1) &amp;&amp; e.pointerType === "touch"</code> bound tighter than <code>||</code>, causing unpressed mouse movement to scrub generations and overwrite clicked nodes. Replaced with explicit pointer-capture drag state + non-destructive hover halos.</li>
+              <li><strong>Router re-entrancy (<code>app.js</code>):</strong> <code>astro:page-load</code> was registered inside <code>state.listeners</code> and cleared by <code>destroy()</code> on route swap. Moved lifecycle listeners to module scope with root-element idempotency.</li>
+              <li><strong>Multi-lineage &amp; smooth gate math (<code>sim.js</code>):</strong> Per-generation <code>parentSlot</code> was originally chosen once outside the candidate loop (single-node fan-out), clamping <code>uHat</code> before checking <code>exploit &lt;= gate</code> caused a <code>1.00 ↔ 0.50</code> sawtooth on <em>Unhinged Self-Reward</em>, and <code>j &lt; archiveK - retained.length</code> shrank mid-loop. Updated to multi-parent archive branching, pre-clamp gate checks, and continuous <code>smoothstep</code> interpolation.</li>
+              <li><strong>UI &amp; keyboard polish:</strong> Corrected inverted <code>ArrowUp</code>/<code>ArrowDown</code> sort direction, matched <code>lineageCanvas</code> X-padding during scrubbing, preserved active preset highlight across seed changes, and defaulted initial view to <code>GEN 24 / 24</code>.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="vg-drawer" id="inputPromptDrawer">
+          <summary>
+            <span>Input Prompt</span>
+            <span class="vg-drawer__hint">Reproducible Kickoff Brief</span>
+          </summary>
+          <div class="vg-drawer__body">
+            <div class="vg-prompt-toolbar">
+              <span>Cleaned kickoff prompt for replicating this architect + local-implementer workflow:</span>
+              <button type="button" id="copyPromptBtn" aria-label="Copy kickoff prompt to clipboard">Copy prompt</button>
+            </div>
+            <pre class="vg-prompt-box" id="kickoffPromptText">Start in an empty target directory (`~/Projects/html-experience`) and verify your subagent CLI can drive the local coding model before making changes.
+
+1. Review the existing blog repository from the perspective of visual design, typography, theme tokens, layout rules, and interactive style.
+2. Research recursive self-improvement (RSI) as applied to large language models — covering model collapse, proxy/reward hacking, verifier-grounded training, and evolutionary archives.
+3. Draft a complete Design &amp; Engineering Specification, broken into bounded, turn-sized implementation phases, for a self-contained HTML5 and 2D Canvas experience that fits the blog's aesthetic and can be integrated after review.
+4. Delegate all Phase 1–N coding work in `~/Projects/html-experience` to the local coding subagent (`Inkling 2 Mini` via `pi`) rather than writing the application files directly.
+5. Once all phases complete, perform an architectural, code, and rendered-browser review of the finished implementation before promoting it to the blog.</pre>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="guideDialog" aria-labelledby="guideTitle" aria-describedby="guideSummary">
+    <div class="guide-head">
+      <h2 id="guideTitle" class="display">Inside Verifier Gate</h2>
+      <button id="guideClose" type="button" autofocus aria-label="Close guide">CLOSE</button>
+    </div>
+
+    <p id="guideSummary" class="guide-summary">
+      Verifier Gate simulates twenty-four generations (<span class="mono-inline">G0 → G24</span>) of recursive self-modification across eight candidate variants per step.
+      Each candidate is evaluated on held-out capability <span class="mono-inline">u</span>, self-scored proxy <span class="mono-inline">û</span>,
+      loophole inflation <span class="mono-inline">û − u</span>, and behavioral niche <span class="mono-inline">d</span>.
+    </p>
+
+    <ol class="guide-steps">
+      <li class="guide-step">
+        <h3 class="display">01 // Self-Consuming Loop (Model Collapse)</h3>
+        <p>Without external grounding (<span class="mono-inline">α = 0.06</span>) or archive breadth (<span class="mono-inline">β = 0.10</span>), synthetic feedback erodes tail modes until behavioral diversity collapses and true capability decays below <span class="mono-inline">G0</span>.</p>
+      </li>
+      <li class="guide-step">
+        <h3 class="display">02 // Unhinged Self-Reward (Proxy Divergence)</h3>
+        <p>Aggressive self-modification (<span class="mono-inline">μ = 0.38</span>) paired with a weak judge lets loophole variants saturate the proxy metric (<span class="mono-inline">û → 1.00</span>) while held-out capability stalls (<span class="mono-inline">û − u &gt; 0.50</span>).</p>
+      </li>
+      <li class="guide-step">
+        <h3 class="display">03 // Greedy Verifier (STaR Plateau)</h3>
+        <p>An exogenous execution gate (<span class="mono-inline">α = 0.82</span>) rejects proxy exploits and lifts <span class="mono-inline">u</span> cleanly, but single-lineage greediness (<span class="mono-inline">β = 0.10</span>) stalls against a local optimum around <span class="mono-inline">u ≈ 0.65</span>.</p>
+      </li>
+      <li class="guide-step">
+        <h3 class="display">04 // Darwin Gödel Archive (Effective Recursion)</h3>
+        <p>Combining strict verification (<span class="mono-inline">α = 0.88</span>) with a diverse stepping-stone archive (<span class="mono-inline">β = 0.85</span>) preserves distinct behavioral niches that bridge across local optima.</p>
+      </li>
+    </ol>
+
+    <div class="guide-foot">
+      <span class="mono">SIGNAL LAB // EXP 05</span>
+      <span class="mono">PRESS ESC OR CLOSE TO DISMISS</span>
+    </div>
+  </dialog>
+
+  <script type="module" src="/assets/verifier-gate/app.mjs"></script>
+</body>
+</html>

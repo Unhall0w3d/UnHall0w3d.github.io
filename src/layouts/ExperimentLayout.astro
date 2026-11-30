@@ -55,6 +55,25 @@ const socialImage = new URL(`/assets/images/experiments/${slug}.webp`, site.url)
     <Fragment set:html={inlineStyles} />
     <style is:global>
       /* Shared Experiment Chrome & Sticky Mobile Action/Status Tray (Spec §4.4) */
+      .skip-link {
+        position: fixed;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: 100;
+        padding: 0.65rem 0.9rem;
+        border-radius: 4px;
+        background: var(--accent-signal);
+        color: var(--text-on-signal);
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        text-decoration: none;
+        transform: translateY(-200%);
+      }
+
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
       .af-exp-shell {
         position: relative;
         min-width: 0;
@@ -278,6 +297,17 @@ const socialImage = new URL(`/assets/images/experiments/${slug}.webp`, site.url)
           };
           watch(spec, syncFold);
           syncFold();
+        } else if (slug === "verifier-gate") {
+          const spec = document.getElementById("specimen");
+          const gen = document.getElementById("genReadout");
+          const syncVg = () => {
+            const regime = (spec?.textContent || "EFFECTIVE RECURSION").trim().toUpperCase();
+            const gText = (gen?.textContent || "GEN 24 / 24").trim().toUpperCase();
+            statusEl.textContent = `${gText} · ${regime}`;
+          };
+          watch(spec, syncVg);
+          watch(gen, syncVg);
+          syncVg();
         }
 
         cleanupExpTray = () => {

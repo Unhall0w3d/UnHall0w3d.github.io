@@ -19,6 +19,7 @@ import path from "node:path";
 import { checkFoldNavigation } from "./check-fold-navigation.mjs";
 import { checkAftertoneNavigation } from "./check-aftertone-navigation.mjs";
 import { checkKestrelNavigation, checkObservatoryNavigation } from "./check-observatory-kestrel-navigation.mjs";
+import { checkVerifierGateNavigation } from "./check-verifier-gate-navigation.mjs";
 import { chromium } from "playwright";
 
 const ROOT = process.cwd();
@@ -111,6 +112,11 @@ const ROUTES = [
     path: "/experiments/aftertone.html",
     name: "Aftertone Instrument",
     foldSelector: "#save"
+  },
+  {
+    path: "/experiments/verifier-gate.html",
+    name: "Verifier Gate Instrument",
+    foldSelector: "#playBtn"
   }
 ];
 
@@ -304,6 +310,7 @@ try {
   await checkFoldNavigation(browser, origin);
   await checkObservatoryNavigation(browser, origin);
   await checkKestrelNavigation(browser, origin);
+  await checkVerifierGateNavigation(browser, origin);
 
   // 2. Full Keyboard-Only Acceptance Test (⌘K Pagefind search "BLF", theme switch, ambient toggle, Toolbox downloads)
   {
