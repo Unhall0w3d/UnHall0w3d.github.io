@@ -63,7 +63,7 @@
   padding: 0;
   width: 100%;
   color: var(--noc-text);
-  background: color-mix(in srgb, var(--noc-surface) 86%, transparent);
+  background: color-mix(in srgb, var(--noc-surface) 94%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--noc-border);

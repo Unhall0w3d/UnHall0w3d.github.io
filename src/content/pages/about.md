@@ -17,6 +17,8 @@ On the personal side I am a father to my son, Max, husband to my Anthropologist 
 
 I started the NOC Thoughts blog as a way to give back to the IT community, bloggers, and folks that helped me along my way as well. Whether it was command syntax, use cases, informational posts or the occasionally necro’d thread on Cisco Support Forums holding the ever-so-important correct answer, I learned and gained a lot from the free flow of information from one engineer to another, and I want to be a part of that beautiful process.
 
+NOC Thoughts stays free of ads, tracking scripts, and paywalls. If a field note, read-only SQL audit, or automation script saved you a headache on shift and you’d like to toss a coffee in the jar, you can support the lab on [Ko-fi](https://ko-fi.com/nocthoughts).
+
 And as always, my thoughts, comments, and posts are my own and do not reflect on any other individual or company by which I associate.
 
 </div>
@@ -32,5 +34,11 @@ And as always, my thoughts, comments, and posts are my own and do not reflect on
 - [CCNA wireless](https://www.youracclaim.com/badges/ce199e29-b5c9-49e5-bd40-c68c2765a4bd/public_url)
 - [VMWare VCP6-DCV](https://www.youracclaim.com/badges/e4dab60b-1d69-49fb-b63f-50ddad56a1d7/public_url)
 - [AudioCodes Associate](https://www.linkedin.com/in/kperryuc/)
+
+## Links & Support
+
+- [GitHub (@UnHall0w3d)](https://github.com/UnHall0w3d)
+- [LinkedIn](https://www.linkedin.com/in/kperryuc)
+- [Support on Ko-fi](https://ko-fi.com/nocthoughts)
 
 </aside>

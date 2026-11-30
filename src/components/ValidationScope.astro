@@ -26,8 +26,9 @@ const meta = POSTURE_MAP[posture];
 ---
 
 <aside class="af-validation-scope" aria-label="Operational validation scope">
-  <div class="af-validation-scope__bar">
+  <div class="af-validation-scope__bar" data-pagefind-ignore>
     <span class="af-validation-scope__kicker">VALIDATION SCOPE // SAFETY POSTURE</span>
+    {" "}
     <Badge variant={meta.variant} pill>{meta.label}</Badge>
   </div>
   <dl class="af-validation-scope__grid">
