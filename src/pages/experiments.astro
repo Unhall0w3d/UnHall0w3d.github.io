@@ -38,6 +38,15 @@ const experiments = [
       "Sculpt a periodic 4 × 12 × 3 sine neural surface in real time by applying rank-one weight edits. Orbit the 3D manifold, compare against the zero-edit origin, and probe cross-section displacement.",
     tags: ["Three.js", "Neural Weights", "3D Manifold"],
     visual: "fold"
+  },
+  {
+    index: "EXP // 05",
+    slug: "verifier-gate",
+    name: "Verifier Gate",
+    brief:
+      "Simulate twenty-four generations of language model self-modification across mode collapse, proxy reward hacking, greedy verifiers, and stepping-stone archives. Tune gate strictness and archive diversity to inspect variant lineages.",
+    tags: ["Canvas 2D", "RSI Archive", "Verifier Telemetry"],
+    visual: "verifier"
   }
 ] as const;
 ---
@@ -46,7 +55,7 @@ const experiments = [
   pagefindBody
   mainClass="af-lab-hub"
   title="The Signal Lab — Experiments"
-  description="Interactive browser instruments from NOC Thoughts: Local LLM Observatory, Kestrel Sound, Aftertone, and Fold Register."
+  description="Interactive browser instruments from NOC Thoughts: Local LLM Observatory, Kestrel Sound, Aftertone, Fold Register, and Verifier Gate."
 >
   <header class="af-lab-hero">
     <p class="af-eyebrow"><span>THE SIGNAL LAB</span> // INTERACTIVE INSTRUMENTS</p>
@@ -158,6 +167,41 @@ const experiments = [
                 <path d="M132,138 Q206,68 280,138 T428,138" stroke="#ECEEF2" stroke-opacity="0.5" />
                 <path d="M168,138 Q224,196 280,138 T392,138" stroke="#E5A448" stroke-opacity="0.65" />
               </g>
+            </svg>
+          )}
+
+          {exp.visual === "verifier" && (
+            <svg viewBox="0 0 560 260" width="560" height="260" aria-hidden="true">
+              <rect width="560" height="260" fill="#0B0D10" />
+              <g stroke="rgba(255,255,255,0.07)" stroke-width="1">
+                <line x1="28" y1="54" x2="532" y2="54" />
+                <line x1="28" y1="126" x2="532" y2="126" />
+                <line x1="28" y1="198" x2="532" y2="198" />
+                <line x1="154" y1="44" x2="154" y2="212" />
+                <line x1="280" y1="44" x2="280" y2="212" />
+                <line x1="406" y1="44" x2="406" y2="212" />
+              </g>
+              <text x="28" y="34" fill="#38C6B8" font-family="JetBrains Mono, monospace" font-size="11">VERIFIER GATE // G0 → G24 STEPPING-STONE ARCHIVE</text>
+              <path d="M40,174 C104,170 116,144 176,140 C236,136 250,152 312,118 C372,88 438,76 520,66" fill="none" stroke="rgba(56,198,184,0.34)" stroke-width="1.4" />
+              <path d="M40,174 C108,162 142,132 214,124 C286,116 346,84 432,74 L520,64" fill="none" stroke="#38C6B8" stroke-width="2.4" />
+              <polyline fill="none" stroke="#E5A448" stroke-width="1.8" stroke-dasharray="5 4" points="40,168 118,128 196,86 274,64 356,62 442,60 520,60" />
+              <g fill="#38C6B8">
+                <circle cx="40" cy="174" r="4.5" />
+                <circle cx="176" cy="140" r="4" fill-opacity="0.7" />
+                <circle cx="214" cy="124" r="5" stroke="#E5A448" stroke-width="1.6" />
+                <circle cx="312" cy="118" r="4" fill-opacity="0.75" />
+                <circle cx="432" cy="74" r="5" stroke="#E5A448" stroke-width="1.6" />
+                <circle cx="520" cy="64" r="6" stroke="#E5A448" stroke-width="2" />
+              </g>
+              <g stroke="#E05D5D" stroke-width="1.6" fill="none">
+                <circle cx="196" cy="86" r="5.5" />
+                <line x1="193" y1="83" x2="199" y2="89" stroke="#E5A448" />
+                <line x1="199" y1="83" x2="193" y2="89" stroke="#E5A448" />
+                <circle cx="356" cy="62" r="5.5" />
+                <line x1="353" y1="59" x2="359" y2="65" stroke="#E5A448" />
+                <line x1="359" y1="59" x2="353" y2="65" stroke="#E5A448" />
+              </g>
+              <text x="28" y="236" fill="#9CA3AF" font-family="JetBrains Mono, monospace" font-size="10.5">TRUE u 0.977 · PROXY û 0.999 · DRIFT +0.022 · DIVERSITY 0.802</text>
             </svg>
           )}
         </a>
