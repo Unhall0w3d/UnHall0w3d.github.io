@@ -1122,6 +1122,7 @@
               <li><strong>Router re-entrancy (<code>app.js</code>):</strong> <code>astro:page-load</code> was registered inside <code>state.listeners</code> and cleared by <code>destroy()</code> on route swap. Moved lifecycle listeners to module scope with root-element idempotency.</li>
               <li><strong>Multi-lineage &amp; smooth gate math (<code>sim.js</code>):</strong> Per-generation <code>parentSlot</code> was originally chosen once outside the candidate loop (single-node fan-out), clamping <code>uHat</code> before checking <code>exploit &lt;= gate</code> caused a <code>1.00 ↔ 0.50</code> sawtooth on <em>Unhinged Self-Reward</em>, and <code>j &lt; archiveK - retained.length</code> shrank mid-loop. Updated to multi-parent archive branching, pre-clamp gate checks, and continuous <code>smoothstep</code> interpolation.</li>
               <li><strong>UI &amp; keyboard polish:</strong> Corrected inverted <code>ArrowUp</code>/<code>ArrowDown</code> sort direction, matched <code>lineageCanvas</code> X-padding during scrubbing, preserved active preset highlight across seed changes, and defaulted initial view to <code>GEN 24 / 24</code>.</li>
+              <li><strong>Lineage axis truthfulness (<code>render.js</code>, <code>app.js</code>):</strong> An initial spec allowance blended <code>75%</code> capability <code>u</code> with <code>25%</code> niche on the lineage graph, placing Seed 1's Self-Consuming <code>G24</code> leader (<code>u = 0.358</code>) at <code>0.504</code> on the <code>CAPABILITY u</code> axis. Switched to pure <code>y = u</code> with status-ordered node z-layering so both charts and the inspector agree 1:1.</li>
             </ul>
           </div>
         </details>
@@ -1158,7 +1159,7 @@
     <p id="guideSummary" class="guide-summary">
       Verifier Gate simulates twenty-four generations (<span class="mono-inline">G0 → G24</span>) of recursive self-modification across eight candidate variants per step.
       Each candidate is evaluated on held-out capability <span class="mono-inline">u</span>, self-scored proxy <span class="mono-inline">û</span>,
-      loophole inflation <span class="mono-inline">û − u</span>, and behavioral niche <span class="mono-inline">d</span>.
+      loophole inflation <span class="mono-inline">û − u</span>, and behavioral niche (rolled up across survivors as mode diversity <span class="mono-inline">d</span>).
     </p>
 
     <ol class="guide-steps">

@@ -308,7 +308,7 @@ function nudgeNode(dir) {
   const gen = Math.floor(state.activeGen);
   const gi = state.sim?.generations?.[gen];
   if (!gi) return;
-  const order = gi.nodes.slice().sort((a, b) => (b.u * 0.75 + b.niche * 0.25) - (a.u * 0.75 + a.niche * 0.25));
+  const order = gi.nodes.slice().sort((a, b) => (b.u - a.u) || (a.slot - b.slot));
   const current = state.selectedNode ? state.selectedNode.slot : null;
   const idx = order.findIndex((n) => n.slot === current);
   const step = dir > 0 ? -1 : 1;
@@ -327,7 +327,11 @@ function findExactNodeWithinRadius(canvas, clientX, clientY, radiusPx) {
   for (let i = 0; i < canvas.__vgNodes.length; i++) {
     const nd = canvas.__vgNodes[i];
     const d = Math.hypot(nd.x - x, nd.y - y);
-    if (d <= bestD) { bestD = d; best = nd; }
+    if (d > radiusPx) continue;
+    if (!best || d < bestD - 3.5 || (Math.abs(d - bestD) <= 3.5 && (nd.rank || 0) > (best.rank || 0))) {
+      bestD = Math.min(bestD, d);
+      best = nd;
+    }
   }
   return best ? { gen: best.gen, slot: best.slot } : null;
 }

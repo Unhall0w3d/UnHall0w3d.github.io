@@ -169,8 +169,16 @@
       ctx.fillText("G" + gridGens[i], gx, h - 8);
     }
 
-    // ---- node coordinates ----
-    var nodeCoord = []; // [gen] -> [slot] -> {x, y, r, gen, slot, value}
+    // ---- node coordinates (pure capability u so chart matches axis & inspector 1:1) ----
+    function statusRank(st, onSpine) {
+      var base = 0;
+      if (st === "FRONTIER LEADER") base = 3;
+      else if (st === "ARCHIVE SURVIVOR") base = 2;
+      else if (st === "PRUNED: EXPLOIT") base = 1;
+      return base + (onSpine ? 0.5 : 0);
+    }
+
+    var nodeCoord = []; // [gen] -> [slot] -> {x, y, r, gen, slot, value, rank}
     for (var g = 0; g < gens.length; g++) {
       nodeCoord[g] = [];
       var nodes = gens[g].nodes || [];
@@ -178,7 +186,7 @@
         var nd = nodes[s];
         var u = clamp01(safeNum(nd.u, 0.4));
         var niche = clamp01(safeNum(nd.niche, 0.5));
-        var yVal = clamp01(u * 0.75 + niche * 0.25);
+        var yVal = u;
         nodeCoord[g][s] = {
           x: lineageX(w, g),
           y: lineageY(h, yVal),
@@ -187,7 +195,8 @@
           slot: s,
           value: yVal,
           u: u,
-          niche: niche
+          niche: niche,
+          rank: 0
         };
       }
     }
@@ -252,14 +261,25 @@
       ctx.restore();
     }
 
-    // ---- nodes ----
+    // ---- nodes (drawn low-to-high status rank so leaders/survivors stay above pruned dots) ----
     for (var g = 0; g < gens.length; g++) {
       var nodes = gens[g].nodes || [];
       if (!nodes.length) continue;
       var isFuture = g > gen;
+      var drawOrder = [];
+      for (var so = 0; so < nodes.length; so++) {
+        var onSpine = Boolean(spineSlots.length && spineSlots[g] === so);
+        var rk = statusRank(nodes[so].status, onSpine);
+        if (nodeCoord[g][so]) nodeCoord[g][so].rank = rk;
+        drawOrder.push(so);
+      }
+      drawOrder.sort(function (a, b) {
+        return (nodeCoord[g][a].rank - nodeCoord[g][b].rank) || (a - b);
+      });
       ctx.save();
       if (isFuture) ctx.globalAlpha = 0.22;
-      for (var s = 0; s < nodes.length; s++) {
+      for (var di = 0; di < drawOrder.length; di++) {
+        var s = drawOrder[di];
         var nd = nodes[s];
         var pt = nodeCoord[g][s];
         if (!pt) continue;
@@ -271,8 +291,8 @@
           ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
           ctx.fillStyle = palette["accent-verified"];
           ctx.fill();
-          ctx.strokeStyle = spine ? palette["accent-signal"] : palette["accent-verified"];
-          ctx.lineWidth = spine ? 2.5 : 1.4;
+          ctx.strokeStyle = (spine || st === "FRONTIER LEADER") ? palette["accent-signal"] : palette["accent-verified"];
+          ctx.lineWidth = spine ? 2.5 : (st === "FRONTIER LEADER" ? 2.0 : 1.4);
           ctx.stroke();
         } else if (st === "PRUNED: EXPLOIT") {
           ctx.beginPath();
@@ -336,7 +356,7 @@
       for (var s = 0; s < nodes.length; s++) {
         var pt = nodeCoord[g] ? nodeCoord[g][s] : null;
         if (!pt) continue;
-        cached.push({ x: pt.x, y: pt.y, r: pt.r, gen: g, slot: s });
+        cached.push({ x: pt.x, y: pt.y, r: pt.r, gen: g, slot: s, rank: pt.rank || 0 });
       }
     }
     canvas.__vgNodes = cached;
@@ -355,7 +375,11 @@
       var nd = nodes[i];
       var dx = nd.x - x, dy = nd.y - y;
       var d = Math.sqrt(dx * dx + dy * dy);
-      if (d <= bestD) { bestD = d; best = nd; }
+      if (d > 18) continue;
+      if (!best || d < bestD - 3.5 || (Math.abs(d - bestD) <= 3.5 && (nd.rank || 0) > (best.rank || 0))) {
+        bestD = Math.min(bestD, d);
+        best = nd;
+      }
     }
     if (best) return { gen: best.gen, slot: best.slot };
 
