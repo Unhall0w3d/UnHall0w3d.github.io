@@ -612,16 +612,19 @@ function ConvertFrom-DrsRegistration([string]$Text,[string]$Node) {
         throw "No registered DRS features/components reported for $Node; required-node coverage cannot be established."
     }
     if ($Text -match '(?im)^\s*Executed command unsuccessfully\s*$') { throw "DRS registration command failed for $Node." }
+    # Allow internal hyphens in registered tokens (e.g. ELM-AGENT, ELM-SERVER)
+    # while still rejecting leading/trailing hyphens, dividers, and extra columns.
+    $token='[A-Za-z](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?'
     $rows=New-Object System.Collections.Generic.List[object]; $pending=$null
     foreach ($line in (Get-MeaningfulLines $Text)) {
         if ($line -match '(?i)^Feature(?:\s+Name|\s+ID)?\s+(?:Component|Component\s+Name)\s*$') { continue }
-        if ($line -match '(?i)^Feature(?:\s+Name|\s+ID)?\s*:\s*([A-Za-z][A-Za-z0-9_]*)\s*$') {
+        if ($line -match "(?i)^Feature(?:\s+Name|\s+ID)?\s*:\s*($token)\s*$") {
             if ($pending) { throw "Feature without a component on $Node." }; $pending=$Matches[1]; continue
         }
-        if ($line -match '(?i)^Component(?:\s+Name)?\s*:\s*([A-Za-z][A-Za-z0-9_]*)\s*$' -and $pending) {
+        if ($line -match "(?i)^Component(?:\s+Name)?\s*:\s*($token)\s*$" -and $pending) {
             $rows.Add([pscustomobject]@{Node=$Node;Feature=$pending;Component=$Matches[1]}); $pending=$null; continue
         }
-        if ($line -match '^([A-Za-z][A-Za-z0-9_]*)\s+([A-Za-z][A-Za-z0-9_]*)\s*$') {
+        if ($line -match "^($token)\s+($token)\s*$") {
             if ($pending) { throw "Incomplete feature registration on $Node." }
             $rows.Add([pscustomobject]@{Node=$Node;Feature=$Matches[1];Component=$Matches[2]}); continue
         }
@@ -701,8 +704,13 @@ function Test-DrsCoverage($Target,[object[]]$Nodes,[object[]]$Registrations) {
             if ($name -cnotin @($impNodes | ForEach-Object Hostname)) { $issues.Add("Expected IM&P node $name has no IM_AND_PRESENCE registration.") }
         }
     }
+    $allFeatures=@($Registrations | Where-Object { $_.Node -cin @($registrationNodes.Hostname) } | Select-Object -ExpandProperty Feature | Sort-Object -Unique)
+    # Smart Licensing supersedes legacy PLM/ELM across supported UC releases.
+    # Retain raw registrations for inventory and drift fingerprints, but omit PLM from new schedules.
+    $excludedFeatures=@($allFeatures | Where-Object { $_ -ieq 'PLM' })
+    $schedulableFeatures=@($allFeatures | Where-Object { $_ -ine 'PLM' })
     return [pscustomobject]@{Status=$(if($issues.Count){'blocked'}else{'registered_features_checked'});Issues=$issues.ToArray();
-        Features=@($Registrations | Where-Object { $_.Node -cin @($registrationNodes.Hostname) } | Select-Object -ExpandProperty Feature | Sort-Object -Unique);Nodes=$Nodes;Registrations=$Registrations;
+        Features=$schedulableFeatures;ExcludedFeatures=$excludedFeatures;Nodes=$Nodes;Registrations=$Registrations;
         RegistrationNodes=@($registrationNodes.Hostname);RegistrationScope=$(if($Target.Technology -eq 'CUC'){'publisher_only'}else{'all_discovered_nodes'});
         Limit='Registration checks do not prove backup success or completeness of every product component.'}
 }
@@ -911,7 +919,7 @@ function New-DrsSavedEntry($Target,$Discovery,$Clock,[object[]]$Maintenance,[boo
 }
 function Save-DrsPreviewPlan([object[]]$Entries,[string]$Path) {
     if (-not $Entries.Count) { throw 'No complete target plans to save.' }
-    $document=[ordered]@{SchemaVersion=1;ScriptVersion='1.6.2';CandidateRevision=5;Targets=@($Entries)}
+    $document=[ordered]@{SchemaVersion=1;ScriptVersion='1.6.2';CandidateRevision=6;Targets=@($Entries)}
     $full=Resolve-UcOutputPath $Path
     $file=[IO.File]::Open($full,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
     $writer=New-Object IO.StreamWriter($file,([Text.UTF8Encoding]::new($false)))
@@ -923,7 +931,7 @@ function Read-DrsSavedPlan([string]$Path) {
     if ($file.PSIsContainer -or $file.Length -gt 4194304) { throw 'Saved plan must be a JSON file no larger than 4 MiB.' }
     $doc=Get-Content -LiteralPath $Path -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
     Assert-PlanFields $doc @('SchemaVersion','ScriptVersion','CandidateRevision','Targets')
-    if ($doc.SchemaVersion -ne 1 -or $doc.ScriptVersion -cne '1.6.2' -or $doc.CandidateRevision -ne 5) { throw 'Unsupported saved-plan version; create a fresh preview.' }
+    if ($doc.SchemaVersion -ne 1 -or $doc.ScriptVersion -cne '1.6.2' -or $doc.CandidateRevision -ne 6) { throw 'Unsupported saved-plan version; create a fresh preview.' }
     $entries=@($doc.Targets)
     if (-not $entries.Count -or $entries.Count -gt 100) { throw 'Saved plan must contain 1-100 targets.' }
     foreach ($entry in $entries) {
@@ -1024,6 +1032,8 @@ function Get-DrsStartTimes($Settings,[datetime]$NodeNow) {
 }
 function New-DrsPlan($Target,$Discovery,[datetime]$NodeNow) {
     if ($Discovery.Coverage.Status -eq 'blocked') { throw "Coverage blocked: $($Discovery.Coverage.Issues -join '; ')" }
+    $features=@($Discovery.Coverage.Features)
+    if (-not $features.Count) { throw 'No schedulable DRS features discovered.' }
     $settings=$Target.Settings; $times=Get-DrsStartTimes $settings $NodeNow
     $actions=New-Object System.Collections.Generic.List[object]
     $definitions=@([pscustomobject]@{Name=$settings.WeeklyName;Path=$settings.WeeklyPath;Start=$times.Weekly;Frequency='WEEKLY'})
@@ -1040,13 +1050,18 @@ function New-DrsPlan($Target,$Discovery,[datetime]$NodeNow) {
             $actions.Add([pscustomobject]@{Kind='CreatePair';Name=$d.Name;State='update_needed';Path=$d.Path;Start=$d.Start;Frequency=$d.Frequency;Detail='Create device, create schedule, enable and read back.'})
         }
     }
-    return [pscustomobject]@{Target=$Target;Release=$Discovery.Release;Features=$Discovery.Coverage.Features;
+    return [pscustomobject]@{Target=$Target;Release=$Discovery.Release;Features=$features;
+        ExcludedFeatures=@(Get-Field $Discovery.Coverage ExcludedFeatures @());
         SnapshotFingerprint=(Get-SnapshotFingerprint $Discovery.Snapshot);Actions=$actions.ToArray();Coverage=$Discovery.Coverage}
 }
 function Show-DrsPlan($Plan) {
     Write-Host "`n=== $($Plan.Target.Site)/$($Plan.Target.Id) | $($Plan.Target.Technology) $($Plan.Release) ===" -ForegroundColor Cyan
     Write-Host "SFTP: $($Plan.Target.Settings.SftpAddress) / $($Plan.Target.Settings.SftpUsername); retention $($Plan.Target.Settings.Retention)"
     Write-Host "Features: $($Plan.Features -join ',')"
+    $excluded=@(Get-Field $Plan ExcludedFeatures @())
+    if ($excluded.Count) {
+        Write-Warning ("Omitted legacy feature(s) from new schedules (Smart Licensing supersedes PLM): {0}" -f ($excluded -join ','))
+    }
     foreach ($m in $Plan.MaintenanceActions) { Write-Host ("{0}: planned {1}" -f $m.Name,$m.Kind) }
     if (@($Plan.MaintenanceActions).Count) { Write-Warning 'Maintenance runs before additions. A later failure does not roll back completed changes.' }
     foreach ($a in $Plan.Actions) {
@@ -1192,6 +1207,10 @@ function Show-Coverage($Coverage) {
         }
         $reg=@($Coverage.Registrations | Where-Object Node -CEQ $node.Hostname)
         Write-Host ("{0} ({1}, {2}): {3}; {4} component registrations" -f $node.Hostname,$node.Address,$node.Role,(@($reg.Feature | Sort-Object -Unique) -join ','),$reg.Count)
+    }
+    $excluded=@(Get-Field $Coverage ExcludedFeatures @())
+    if ($excluded.Count) {
+        Write-Warning ("Legacy feature(s) registered on appliance but omitted from new schedules (Smart Licensing supersedes PLM): {0}" -f ($excluded -join ','))
     }
     foreach ($issue in $Coverage.Issues) { Write-Warning $issue }
     Write-Host "Coverage: $($Coverage.Status). $($Coverage.Limit)"
@@ -1544,8 +1563,8 @@ function Invoke-UcDrsMain($Caller) {
     $savedEntries=if($PlanFile){Read-DrsSavedPlan $PlanFile}else{@()}
     try {
         $context=New-RunContext $LogPath $CredentialMode (-not ($WhatIfPreference -or $ReadOnly))
-        Write-Host "UC DRS v1.6.2 candidate revision 5. Log: $($context.LogPath)" -ForegroundColor Cyan
-        Write-Audit $context 'run_started' @{Apply=[bool]$Apply;ReadOnly=[bool]$ReadOnly;WhatIf=[bool]$WhatIfPreference;ScriptVersion='1.6.2';CandidateRevision=5}
+        Write-Host "UC DRS v1.6.2 candidate revision 6. Log: $($context.LogPath)" -ForegroundColor Cyan
+        Write-Audit $context 'run_started' @{Apply=[bool]$Apply;ReadOnly=[bool]$ReadOnly;WhatIf=[bool]$WhatIfPreference;ScriptVersion='1.6.2';CandidateRevision=6}
         $context.AllowRemoteWrite=[bool]($Apply -and -not $ReadOnly -and -not $WhatIfPreference)
         if (-not $SetupLocalSftp) {
             $module=Initialize-PoshSsh -Install:$InstallDependencies -Version $PoshSshVersion

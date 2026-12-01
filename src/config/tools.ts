@@ -136,17 +136,17 @@ export const tools: ToolSpec[] = [
     id: "uc-drs",
     group: "operations",
     title: "Cisco UC DRS backup configuration",
-    version: "v1.6.2-r5",
+    version: "v1.6.2-r6",
     postureLabel: "PREVIEW + APPLY",
     postureVariant: "signal",
     description: "Prepare a local Windows SFTP destination, preview an ordered cleanup and creation plan, then apply the saved selections for each managed network.",
     requires: "Windows PowerShell 5.1 or PowerShell 7 on Windows; Posh-SSH for UC operations; appliance SSH/OS credentials.",
-    status: "PowerShell 7.7.0 / CUCM 15 lab preview and replacement passed: zero preview writes and 12 writes verified through CLI readback. 253 core and 53 local-setup checks passed offline.",
+    status: "v1.6.2-r6 passed 269 core and 53 local-setup checks offline (adding hyphenated ELM-AGENT/ELM-SERVER parsing and automatic legacy PLM omission); live CUCM 14/CUC 14 retest pending. Prior r5 passed PowerShell 7.7.0 / CUCM 15 lab preview and 12-write replacement.",
     post: "2026-11-14-standardizing-cisco-uc-backup-configuration-with-powershell",
     checksumKey: "uc-drs-backups-v1.6.2-candidate",
     zipHash: {
       filename: "UC-DRS-v1.6.2-testing.zip",
-      sha256: "b4b105d79517be80704417e999458a32202eda86c76fa6fc788597e00ffabfdc"
+      sha256: "55d9d14170e5cb100767007b4983aa80086327ba5c1a1e230f346abed3f7c477"
     },
     downloads: [
       { label: "ZIP", href: "/assets/downloads/uc-drs-backups-v1.6.2-candidate/UC-DRS-v1.6.2-testing.zip" },

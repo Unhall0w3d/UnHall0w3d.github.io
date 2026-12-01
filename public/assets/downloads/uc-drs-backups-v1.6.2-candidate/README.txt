@@ -1,5 +1,5 @@
 UC DRS BACKUP CONFIGURATION
-v1.6.2 revision 5 | Testing candidate | 2026-11-19
+v1.6.2 revision 6 | Testing candidate | 2026-11-30
 
 PURPOSE
 Configure Cisco UC backup devices and weekly/monthly schedules consistently
@@ -26,7 +26,7 @@ QUICK START
 
 Use a new output filename each time. -LogPath is optional; default logs and
 plans go under %LOCALAPPDATA%\UC-DRS\Logs. The script prints their full paths.
-Check the startup revision after copying an update. Revision 5 requires a new
+Check the startup revision after copying an update. Revision 6 requires a new
 preview; plans from earlier revisions are rejected.
 
 REQUIREMENTS AND ACCOUNTS
@@ -321,19 +321,24 @@ Candidate adapters: CUCM/CUC/CER 14/15 and UCCX 12.5/15. This does not qualify e
 service update or topology. CUCM/IM&P, CER and UCCX registrations are queried for
 each discovered node through the publisher. CUC queries only the publisher;
 subscribers remain in inventory/ExpectedNodes, not its registration check.
-CUCM uses UCM, CDR_CAR and applicable IM_AND_PRESENCE registrations. Missing or
-unrecognized required data stops apply. No hidden direct-node connection occurs.
+CUCM uses UCM, CDR_CAR and applicable IM_AND_PRESENCE registrations. Legacy PLM
+registrations (such as ELM-AGENT and ELM-SERVER left over on upgraded 14.x
+clusters) are parsed and retained in discovery inventory/drift checks, but PLM
+is omitted automatically from new backup schedules with a warning because Smart
+Licensing supersedes PLM. Missing or unrecognized required data stops apply. No
+hidden direct-node connection occurs.
 CER 14SU2+ certificate-exchange prerequisites require the normal maintenance
 process. External databases/archives/appliances are not implicitly covered.
 
-VALIDATION.txt records results for each revision and environment. Revision 4
-passed Windows/CUCM 15 initial creation, two manual backups and full replacement;
-revision 2 passed supplied CUCM/CUC 14 previews. These results do not qualify
-restore, scheduled firing, other-product apply or native Windows SFTP setup.
-Revision 5 passed preview, plan editing and saved-plan replacement on Windows
-PowerShell 7.7.0 / Posh-SSH 3.2.7 against CUCM 15.0.1.15900-150. Preview made no
-writes; all 12 replacement writes passed the available CLI readback checks.
-No new manual backup or restore was run during that revision's test.
+VALIDATION.txt records results for each revision and environment. Revision 6
+passed 269 core and 53 local-setup checks offline in PowerShell 7.7.0/Linux,
+including sanitized CUCM 14 and CUC 14 PLM/ELM fixtures; live appliance retest
+for revision 6 is pending. Earlier live lab runs: revision 5 passed Windows
+PowerShell 7.7.0 / Posh-SSH 3.2.7 preview, plan editing and 12-write saved-plan
+replacement against CUCM 15.0.1.15900-150; revision 4 passed initial creation,
+two manual backups and full replacement; revision 2 passed supplied CUCM/CUC 14
+previews. These results do not qualify restore, scheduled firing, other-product
+apply or native Windows SFTP setup.
 
 Run each offline harness in a fresh process; do not dot-source tests into an
 operational shell because they define mocks:
