@@ -118,8 +118,9 @@ export const GET: APIRoute = async ({ props }) => {
     type: "div",
     props: {
       style: {
-        width: "1200px",
-        height: "630px",
+        width: "100%",
+        height: "100%",
+        boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
