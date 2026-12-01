@@ -1,9 +1,10 @@
 export const site = {
   name: "NOC Thoughts",
   title: "NOC Thoughts | Infrastructure, Automation & Local AI",
-  tagline: "Mad Rantings of a Caffeine Addicted Engineer",
+  tagline:
+    "Infrastructure dispatches, preview-first Cisco UC automation, and local multi-GPU agent experiments.",
   description:
-    "Interesting issues, lessons learned, useful scripts, and field notes from the strange machinery behind modern infrastructure.",
+    "Infrastructure dispatches, preview-first Cisco UC automation, and local multi-GPU agent experiments—ad-free and lab-verified.",
   url: "https://nocthoughts.com",
   socialImage: {
     path: "/assets/images/noc-thoughts-social-default.png",
