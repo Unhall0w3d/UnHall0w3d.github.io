@@ -24,11 +24,11 @@ In addition to this I explored adding a very basic menu in order to merge in ano
 
 To see the live version of the script which continues to get updated as I fix issues and add functionality, visit my GitHub repo here:
 
-[NOCThoughts GitHub Repo](https://github.com/Unhall0w3d/mind-enigma/blob/)
+[NOCThoughts GitHub Repo](https://github.com/s1mply-parad0x1cal/mind-enigma/blob/)
 
 Specific script I am referencing can be found here; please see the ReadMe for caveats, phone coverage and other details.
 
-[NOCThoughts Toolbelt Script](https://github.com/Unhall0w3d/mind-enigma/blob/master/NOCThoughtsToolbelt.py)
+[NOCThoughts Toolbelt Script](https://github.com/s1mply-parad0x1cal/mind-enigma/blob/master/NOCThoughtsToolbelt.py)
 
 ```python
 #!/usr/var/python

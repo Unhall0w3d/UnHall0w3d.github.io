@@ -13,7 +13,7 @@ export const site = {
   },
   author: {
     name: "Kenneth Perry",
-    handle: "UnHall0w3d",
+    handle: "s1mply-parad0x1cal",
     role: "UC Engineer | Sleep Deprived",
     location: "Syracuse, NY",
     email: "nocthoughts@gmail.com",
@@ -21,7 +21,7 @@ export const site = {
     thumbnail: "/assets/images/author-avatar-thumbnail.webp"
   },
   social: {
-    github: "https://github.com/UnHall0w3d",
+    github: "https://github.com/s1mply-parad0x1cal",
     linkedin: "https://www.linkedin.com/in/kperryuc",
     kofi: "https://ko-fi.com/nocthoughts",
     discordUser: "https://discord.com/users/209522975467241472",

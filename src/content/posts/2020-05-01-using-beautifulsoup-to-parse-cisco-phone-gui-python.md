@@ -38,7 +38,7 @@ The difficulty is that, in my experience, this syslog likes to provide the IP Ad
 
 ## The Script
 
-The script is written in Python 3 syntax with a few modules -- re (Regular Expression), requests, collections (OrderedDict) and bs4 (BeautifulSoup -- html parser). Previous iterations of the script used a subprocess to run a curl command but parsing html using traditional awk/sed/grep tools just wasn't what I wanted and felt like a cheap way out of using python... by using python to run typical Linux commands. We did away with that. The script and any future works can be found on my [Github Repo](https://github.com/Unhall0w3d/mind-enigma).
+The script is written in Python 3 syntax with a few modules -- re (Regular Expression), requests, collections (OrderedDict) and bs4 (BeautifulSoup -- html parser). Previous iterations of the script used a subprocess to run a curl command but parsing html using traditional awk/sed/grep tools just wasn't what I wanted and felt like a cheap way out of using python... by using python to run typical Linux commands. We did away with that. The script and any future works can be found on my [Github Repo](https://github.com/s1mply-parad0x1cal/mind-enigma).
 
 ```python
 

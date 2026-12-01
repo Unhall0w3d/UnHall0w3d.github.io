@@ -20,7 +20,7 @@ What the script does is perform some input collection then fetch device names fr
 
 Now, when I pull data I try to tailor the returns/printed elements to specifically what I want, rather than everything. One thing I found is that you can’t pull attributes that don’t exist — which makes sense, right? However, the script will error out as the KeyValue for “DirNumber” doesn’t exist for SIP Trunks, but exists for Cisco Phones. So to check both a sip trunk and a phone in the same query you have to drop the DirNumber (or other phone specific attribute) print statements. So for this I broke out the script to prompt if it’s for a phone, a trunk, or if a mixed bag to select the trunk option for more generic reporting. I also retained soap message history logging and placed it behind a prompt, you can determine if you need to see the soap messages for troubleshooting purposes, or not.
 
-As always the script is available on my [GitHub Repo](https://github.com/Unhall0w3d/mind-enigma/blob/master/ccmRisPortRegCheck.py). As this script is rudamentary and made redundant by my toolbelt script, I have not included some of the extra features those contain, such as piping output to a file in a temp directory, extra validations for API reachability, looping to exceed the API max device limit, etc.
+As always the script is available on my [GitHub Repo](https://github.com/s1mply-parad0x1cal/mind-enigma/blob/master/ccmRisPortRegCheck.py). As this script is rudamentary and made redundant by my toolbelt script, I have not included some of the extra features those contain, such as piping output to a file in a temp directory, extra validations for API reachability, looping to exceed the API max device limit, etc.
 
 ## Base Script
 

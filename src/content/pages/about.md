@@ -13,7 +13,7 @@ Hey there! If you’re here you must be curious about who I am and what I do, ri
 
 During my time as a Senior UC engineer I have also had the pleasure of training multiple engineers in UC & Data Center technologies, Case Management best practices and general business process related to Day 2 Support.
 
-On the personal side I am a father to my son, Max, husband to my Anthropologist & Activist wife Chelsie, and feeder + poop picker upper to our animals Harley (Beagle), Thor & Loki (cats). My son was the inspiration for one of my side projects — scripting in Python. When he asked me “Dad, how do you learn how to code?” at the age of 5, I didn’t really have a good answer… but I told him that I would learn a language or two and do my best to teach him as he grew to see if it’s something he’d be into. Thus work on my UC Automation scripts started, which are now held on my [Github page](https://github.com/UnHall0w3d). The easiest entry point for coding (for me) is relevance. I also enjoy MMORPG video games, Dungeons & Dragons (when I can find a group), camping, going for walks throughout the neighborhood and on various nature trails/parks, and my blog to name a few things.
+On the personal side I am a father to my son, Max, husband to my Anthropologist & Activist wife Chelsie, and feeder + poop picker upper to our animals Harley (Beagle), Thor & Loki (cats). My son was the inspiration for one of my side projects — scripting in Python. When he asked me “Dad, how do you learn how to code?” at the age of 5, I didn’t really have a good answer… but I told him that I would learn a language or two and do my best to teach him as he grew to see if it’s something he’d be into. Thus work on my UC Automation scripts started, which are now held on my [Github page](https://github.com/s1mply-parad0x1cal). The easiest entry point for coding (for me) is relevance. I also enjoy MMORPG video games, Dungeons & Dragons (when I can find a group), camping, going for walks throughout the neighborhood and on various nature trails/parks, and my blog to name a few things.
 
 I started the NOC Thoughts blog as a way to give back to the IT community, bloggers, and folks that helped me along my way as well. Whether it was command syntax, use cases, informational posts or the occasionally necro’d thread on Cisco Support Forums holding the ever-so-important correct answer, I learned and gained a lot from the free flow of information from one engineer to another, and I want to be a part of that beautiful process.
 
@@ -37,7 +37,7 @@ And as always, my thoughts, comments, and posts are my own and do not reflect on
 
 ## Links & Support
 
-- [GitHub (@UnHall0w3d)](https://github.com/UnHall0w3d)
+- [GitHub (@s1mply-parad0x1cal)](https://github.com/s1mply-parad0x1cal)
 - [LinkedIn](https://www.linkedin.com/in/kperryuc)
 - [Support on Ko-fi](https://ko-fi.com/nocthoughts)
 

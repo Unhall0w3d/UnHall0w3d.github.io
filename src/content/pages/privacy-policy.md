@@ -32,7 +32,7 @@ You can clear these entries at any time through your browser's site-data setting
 ## Opt-In Media & Outbound Links
 
 - **Ambient Audio Player (YouTube IFrame API)**: The persistent ambient player stays dormant on page load and makes **no** requests to YouTube until you explicitly press Play. Starting playback loads the embedded audio stream from `https://www.youtube.com`, which is governed by Google's privacy policy.
-- **External Links & Voluntary Support**: Articles, footer navigation, and the Operator profile link to external sites not operated by NOC Thoughts—including [GitHub](https://github.com/UnHall0w3d), [LinkedIn](https://www.linkedin.com/in/kperryuc), Credly badge verification pages, and voluntary reader support via [Ko-fi](https://ko-fi.com/nocthoughts). If you follow an external link or choose to support the blog on Ko-fi, any information you provide on that external service is governed by its own privacy policy and terms.
+- **External Links & Voluntary Support**: Articles, footer navigation, and the Operator profile link to external sites not operated by NOC Thoughts—including [GitHub](https://github.com/s1mply-parad0x1cal), [LinkedIn](https://www.linkedin.com/in/kperryuc), Credly badge verification pages, and voluntary reader support via [Ko-fi](https://ko-fi.com/nocthoughts). If you follow an external link or choose to support the blog on Ko-fi, any information you provide on that external service is governed by its own privacy policy and terms.
 
 ## Changes to This Policy
 

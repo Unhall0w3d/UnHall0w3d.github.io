@@ -76,7 +76,7 @@ for (const file of distFiles.filter((f) => f.endsWith(".html"))) {
   if (html.includes("Artwork unavailable") || html.includes("<chippy-pet")) {
     failures.push(`${path.relative(ROOT, file)}: contains legacy Artwork unavailable / chippy-pet fallback`);
   }
-  if (/github\.com\/Unhall0w3d\/(?:aletheiauc|soul-slash)/i.test(html)) {
+  if (/github\.com\/(?:s1mply-parad0x1cal|Unhall0w3d)\/(?:aletheiauc|soul-slash)/i.test(html)) {
     failures.push(`${path.relative(ROOT, file)}: contains dead outbound link to private repo`);
   }
 }

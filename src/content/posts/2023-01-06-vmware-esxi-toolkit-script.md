@@ -108,7 +108,7 @@ Overall I think this was a very interesting script creation process and method. 
 
 ## Where To Get The Script
 
-The [ESXi Toolbelt script](https://github.com/Unhall0w3d/mind-enigma/blob/master/VMWare%20Scripts/esxiToolkit.py) can be found on my [GitHub](https://github.com/Unhall0w3d/mind-enigma). Any errors or issues encountered can be lodged as Issues on GitHub and I will work on them at my earliest convenience. You can always join the NOC Thoughts Discord using the link in the side panel. Post recommendations, corrections, and comments can be posted in the *#improvements-requests* chat channel on our Discord server. 
+The [ESXi Toolbelt script](https://github.com/s1mply-parad0x1cal/mind-enigma/blob/master/VMWare%20Scripts/esxiToolkit.py) can be found on my [GitHub](https://github.com/s1mply-parad0x1cal/mind-enigma). Any errors or issues encountered can be lodged as Issues on GitHub and I will work on them at my earliest convenience. You can always join the NOC Thoughts Discord using the link in the side panel. Post recommendations, corrections, and comments can be posted in the *#improvements-requests* chat channel on our Discord server. 
 
 I hope this was informative, and I'd like to thank you for reading! Best of luck in 2023!
 

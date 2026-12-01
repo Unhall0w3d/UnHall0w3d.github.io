@@ -49,13 +49,13 @@ The output includes a registry (.reg) file for import into PuTTY and a CSV file 
 The script’s effectiveness comes down to a significant reduction in time spent creating and configuring sessions. Manually, this process could take up to five minutes per device, which, across hundreds of devices, quickly adds up. Our Python script can accomplish the same task in a fraction of the time, freeing resources for other tasks and substantially improving workflow efficiency.
 
 ## Recent Improvements: An Enhanced Version
-The [Python script](https://github.com/Unhall0w3d/mind-enigma/blob/master/General%20Automation/mRemoteNG_puttySessionCreator.py) has recently undergone several updates, please be sure to check the [ReadMe](https://github.com/Unhall0w3d/mind-enigma/blob/master/General%20Automation/ReadMe.md):
+The [Python script](https://github.com/s1mply-parad0x1cal/mind-enigma/blob/master/General%20Automation/mRemoteNG_puttySessionCreator.py) has recently undergone several updates, please be sure to check the [ReadMe](https://github.com/s1mply-parad0x1cal/mind-enigma/blob/master/General%20Automation/ReadMe.md):
 
 ### UUID Generation:
 The script now leverages the Python uuid library for the creation of unique UUIDs for each session, and linkage between parent folders and child sessions. This enhancement simplifies the import of sessions into mRemoteNG.
 
 ###  Port Forwarding Configuration:
-The script's ability to adjust port forwarding settings based on the device type has been improved. It now accurately tailors the settings based on device type, as outlined in the import .csv [template](https://github.com/Unhall0w3d/mind-enigma/tree/master/General%20Automation/mRemoteNG_docs).
+The script's ability to adjust port forwarding settings based on the device type has been improved. It now accurately tailors the settings based on device type, as outlined in the import .csv [template](https://github.com/s1mply-parad0x1cal/mind-enigma/tree/master/General%20Automation/mRemoteNG_docs).
 
 ### Improved Output:
 The script now provides a CSV file for mRemoteNG and a .reg file for PuTTY, facilitating easier setup of sessions in both platforms.

@@ -28,13 +28,13 @@ In short, some of the benefits of NixOS over other Linux distributions are:
 
 ## A Little Background
 
-Now, the 'reproducible build' portion is what I was striving for with my [Arch Configs](https://github.com/Unhall0w3d/nocthoughts-dotfiles), however, it was becoming a bit to maintain and due to spending less of my time messing with CSS, Yuck, and Window Managers/Compositing, I wanted to shift to something usable, a bit familiar, and something I could repeatably deploy (if I broke something, or just felt like reformatting for one reason or another). This is where I landed on NixOS.
+Now, the 'reproducible build' portion is what I was striving for with my [Arch Configs](https://github.com/s1mply-parad0x1cal/nocthoughts-dotfiles), however, it was becoming a bit to maintain and due to spending less of my time messing with CSS, Yuck, and Window Managers/Compositing, I wanted to shift to something usable, a bit familiar, and something I could repeatably deploy (if I broke something, or just felt like reformatting for one reason or another). This is where I landed on NixOS.
 
 ## What I've Done
 
 I've installed NixOS on both my laptop and desktop and am currently differentiating the builds based on the hardware-configuration.nix file. I had a spat where I was trying to use [Home Manager](https://github.com/nix-community/home-manager), however, was running into various issues with the config files and getting my programs up and running. I have most of my go-to applications installed, and, with a quick *"nix-env -qPa | grep <package>"* I can verify if a package exists within the Nix package manager, or if I need to go to Flathub or AppImages for what I need.
 
-I've also backed up my configurations, and will keep "live" copies on [GitHub - nixos-configs](https://github.com/Unhall0w3d/nixos-configs). It's not necessary due to the ability to boot from derivations (essentially snapshots) at boot time, however, having a backup copy I can see from the web *can* be helpful.
+I've also backed up my configurations, and will keep "live" copies on [GitHub - nixos-configs](https://github.com/s1mply-parad0x1cal/nixos-configs). It's not necessary due to the ability to boot from derivations (essentially snapshots) at boot time, however, having a backup copy I can see from the web *can* be helpful.
 
 ## What I'd Like To Do
 
@@ -44,7 +44,7 @@ As part of my exploration through NixOS there will likely be upcoming posts that
 
 ## My Configs
 
-This brings us to my configs. If you try using the configurations you'll need to make changes to the user, hard drive mounting, packages to install, etc... I don't recommend using the configs 1:1. You can, however, take snippets that are relevant for you, such as the steam specific configurations, getting Lutris installed and working, enabling AMDGPU kernel module, etc. My configs can be found on [GitHub - nixos-configs](https://github.com/Unhall0w3d/nixos-configs).
+This brings us to my configs. If you try using the configurations you'll need to make changes to the user, hard drive mounting, packages to install, etc... I don't recommend using the configs 1:1. You can, however, take snippets that are relevant for you, such as the steam specific configurations, getting Lutris installed and working, enabling AMDGPU kernel module, etc. My configs can be found on [GitHub - nixos-configs](https://github.com/s1mply-parad0x1cal/nixos-configs).
 
 ## Configuration.nix
 ```zsh
