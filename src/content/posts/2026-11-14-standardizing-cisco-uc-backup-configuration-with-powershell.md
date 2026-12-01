@@ -8,8 +8,8 @@ legacyCategories: ["Cisco", "Unified Communications", "Automation"]
 hasTool: true
 validation:
   posture: "preview-first"
-  testedOn: "PowerShell 7.7.0, CUCM 15 lab (0 preview writes, 12 verified CLI writes, 306 offline checks)"
-  limits: "v1.6.2-r5 testing candidate; non-CUCM apply, scheduled execution, and DRS restore remain unqualified."
+  testedOn: "PowerShell 7.7.0 offline (322 checks on r6); CUCM 15 lab preview and 12-write replacement on r5"
+  limits: "v1.6.2-r6 testing candidate; r6 live retest, non-CUCM apply, scheduled execution, and DRS restore remain unqualified."
 ---
 
 Configuring a Cisco UC backup schedule is familiar work. Add the SFTP destination, select the features, set the schedule, enable it, and check the result.
@@ -26,7 +26,7 @@ The tool has two jobs: prepare a local Windows SFTP destination where needed, an
 
 Each network keeps its own profile and local SFTP server. There is no requirement for a central server that can reach every customer environment.
 
-The examples below use the v1.6.2 revision 5 saved-plan workflow. Use [Tools & Downloads](/tools.html#uc-drs-title) to choose the available package and review its README, changelog, and validation details.
+The examples below use the v1.6.2 saved-plan workflow (currently revision 6). Use [Tools & Downloads](/tools.html#uc-drs-title) to choose the available package and review its README, changelog, and validation details.
 
 ## Where the Manual Work Adds Up
 
@@ -168,7 +168,7 @@ The intermediate inventory was empty after deletion, and the final inventory con
 
 The manual backup results came from revision 4. In that earlier test, backups to the weekly and monthly destinations each completed with all nine registered components successful. Its replacement cycle also preserved the sizes and hashes of all 20 existing backup files. Revision 5's retest exercised preview and replacement; it did not run another manual backup.
 
-Revision 5 also passed 253 core checks and 53 local-setup checks using simulated dependencies. Those checks cover branches beyond the successful lab run, including cancellation and failure handling. They do not establish native Windows SFTP provisioning, other-product apply behavior, scheduled firing, or restore success. The package's validation record keeps those distinctions with the relevant revision.
+Revision 5 passed 253 core checks and 53 local-setup checks using simulated dependencies. Revision 6 builds on that baseline — adding hyphenated registration-token parsing (`ELM-AGENT`/`ELM-SERVER`) and automatically omitting legacy `PLM` from new backup schedules because Smart Licensing supersedes it — and passed 269 core checks and 53 local-setup checks offline (live appliance retest pending). Those offline checks cover branches beyond the successful lab run, including cancellation and failure handling. They do not establish native Windows SFTP provisioning, other-product apply behavior, scheduled firing, or restore success. The package's validation record keeps those distinctions with the relevant revision.
 
 ## When a Run Stops Partway Through
 

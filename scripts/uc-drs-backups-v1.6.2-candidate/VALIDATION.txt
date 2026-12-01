@@ -1,3 +1,31 @@
+UC DRS v1.6.2 candidate revision 6 -- validation
+
+Offline results (2026-11-30): 269 core checks and 53 local-setup checks passed
+in fresh PowerShell 7.7.0/Linux processes (official Microsoft archive verified
+against published SHA-256). Full results are included. These use mocks/simulated
+SSH and do not establish native Windows or live appliance behavior.
+
+New checks cover internal hyphens in DRS registration tokens (ELM-AGENT and
+ELM-SERVER in both table and label formats), rejection of leading/trailing
+hyphens, sanitized CUCM 14 and CUC 14 PLM registration fixtures, automatic
+omission of legacy PLM from schedulable features and schedule-add CLI commands,
+operator warnings during coverage and plan display, retention of raw PLM rows in
+state drift fingerprints, blocking when only PLM is registered without UCM, and
+rejection of prior revision 5 saved plans.
+
+Impact review: no mutation command, confirmation order, readback verification,
+uncertain-write reconciliation, secret handling or connection teardown was
+removed. Only internal hyphens within feature/component tokens were permitted in
+ConvertFrom-DrsRegistration; malformed rows still fail closed. PLM exclusion
+applies solely to schedulable Features while raw Registrations remain intact for
+inventory display and drift detection. Saved plans require revision 6.
+
+Live qualification status: revision 6 has not yet been rerun against live UC
+appliances (awaiting operator retest on CUCM 14 / CUC 14). Prior live lab
+evidence for revision 5 and revision 4 is preserved below.
+
+--- Historical evidence ---
+
 UC DRS v1.6.2 candidate revision 5 -- validation
 
 Offline results (2026-11-19): 253 core checks and 53 local-setup checks passed

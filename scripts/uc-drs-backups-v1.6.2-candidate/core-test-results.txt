@@ -448,6 +448,22 @@ PASS CUC schedule plan retains complete discovered publisher feature list
 Declared technology: CUC; detected release: 14.0.1.16900-10
 PASS CUC discovery queries publisher only and completes coverage
 PASS CUC discovery never queries subscriber registrations
+PASS label registration format accepts internal hyphens in component tokens
+PASS leading hyphen in component token is rejected
+PASS trailing hyphen in component token is rejected
+PASS leading hyphen in feature token is rejected
+PASS trailing hyphen in feature token is rejected
+PASS CUCM 14 registration with legacy PLM ELM-AGENT/ELM-SERVER parses completely
+PASS CUCM 14 coverage omits legacy PLM from schedulable features
+PASS CUCM 14 coverage records omitted PLM while retaining raw registrations
+PASS Show-Coverage warns when legacy PLM is omitted from schedules
+PASS CUCM 14 schedule plan omits PLM and tracks excluded feature
+PASS Show-DrsPlan displays schedulable features without PLM and warns of omission
+PASS PLM-only registration without UCM still blocks coverage
+PASS CUC 14 registration with legacy PLM ELM-AGENT/ELM-SERVER parses completely
+PASS CUC 14 coverage retains all five CUC features and omits legacy PLM
+PASS state fingerprint still detects changes in raw PLM registrations
+PASS schedule add CLI command excludes legacy PLM feature
 PASS list parser preserves schedule enabled state
 PASS unknown list is not empty configuration
 PASS partial device list blocks
@@ -512,7 +528,7 @@ PASS WhatIf/ShouldProcess refusal skips writes and credential requests
 PASS nonsecret profile roundtrip
 PASS profile cannot silently overwrite existing file
 
-169 checks passed. Windows vault and live Cisco behavior were not exercised.
+185 checks passed. Windows vault and live Cisco behavior were not exercised.
 Weekly: created and enabled.
   Verified by CLI readback: device name/type, schedule-to-device association, enabled status.
   Check in DRS and a backup test: features, recurrence/start date/time, retention, SFTP credentials/access, device server, device path.
@@ -530,7 +546,7 @@ PASS contradictory read-only/apply flags rejected before setup
 PASS maintenance requires explicit apply
 PASS WhatIf forbids module installation
 
-FINAL: 179 offline checks passed. Live Windows/Cisco tests remain operator work.
+FINAL: 195 offline checks passed. Live Windows/Cisco tests remain operator work.
 Maintenance mode: no new devices or schedules will be created.
 WARNING: List output is not a restorable export. Record full settings in DRS before deleting anything.
 {
@@ -863,7 +879,7 @@ PASS saved plan rejects elapsed start time
 PASS saved action description cannot diverge from reconstructed plan
 PASS saved target rejects embedded secret fields
 PASS saved plan rejects unsupported executable action
-PASS saved plan rejects incompatible candidate schema
+PASS saved plan rejects prior candidate revision 5
 PASS declining a later deletion prevents earlier disable and all additions
 PASS SFTP identity change is rejected before maintenance
 PASS SFTP input rejection leaves existing schedules and devices intact
@@ -882,7 +898,7 @@ PASS drift rejection sends no configuration commands
 Weekly: DisableSchedule verified.
 PASS later maintenance failure aborts remaining sequence
 PASS earlier verified disable remains visible after failure without blind rollback
-UC DRS v1.6.2 candidate revision 5. Log: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/preview-run.jsonl
+UC DRS v1.6.2 candidate revision 6. Log: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/preview-run.jsonl
 
 Inspecting CUCM 192.0.2.10 ...
 cucm (192.0.2.10, Publisher): UCM; 2 component registrations
@@ -919,12 +935,12 @@ Id       Technology ConfigurationStatus CoverageStatus              BackupExecu
 --       ---------- ------------------- --------------              -----------
 Cluster1 CUCM       preview_only        registered_features_checked not_run
 
-Audit: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/preview-run.jsonl
+Audit: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/preview-run.jsonl
 This script does not start backup or restore jobs. Review any unverified settings in DRS.
-Saved preview plan: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/preview-run.plan.json
-Apply with: .\Set-UC-DRSBackupSchedules-v1.6.2.ps1 -Apply -Plan '/tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/preview-run.plan.json'
+Saved preview plan: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/preview-run.plan.json
+Apply with: .\Set-UC-DRSBackupSchedules-v1.6.2.ps1 -Apply -Plan '/tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/preview-run.plan.json'
 PASS normal preview writes a saved plan without invoking execution
-UC DRS v1.6.2 candidate revision 5. Log: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/apply-run.jsonl
+UC DRS v1.6.2 candidate revision 6. Log: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/apply-run.jsonl
 Applying saved target settings and selections; no profile is reloaded.
 
 Inspecting CUCM 192.0.2.10 ...
@@ -964,11 +980,11 @@ Id       Technology ConfigurationStatus      CoverageStatus              Backup
 --       ---------- -------------------      --------------              ------
 Cluster1 CUCM       applied_verified_limited registered_features_checked not_r…
 
-Audit: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/apply-run.jsonl
+Audit: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/apply-run.jsonl
 This script does not start backup or restore jobs. Review any unverified settings in DRS.
 PASS apply loads saved selections without repeating target or maintenance selection
 PASS saved maintenance actions reach the apply executor unchanged
-UC DRS v1.6.2 candidate revision 5. Log: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/stale-run.jsonl
+UC DRS v1.6.2 candidate revision 6. Log: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/stale-run.jsonl
 Applying saved target settings and selections; no profile is reloaded.
 
 Inspecting CUCM 192.0.2.10 ...
@@ -990,7 +1006,7 @@ Unrelated Unrelated enabled
 
 WARNING: Cluster1: Saved plan is stale: release, topology, registrations or DRS objects changed. Run a fresh preview.
 No configuration writes were attempted for this target. Correct the reported issue and run a new preview.
-Audit: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/stale-run.jsonl
+Audit: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/stale-run.jsonl
 
 === SUMMARY ===
 
@@ -1000,16 +1016,16 @@ Id       Technology ConfigurationStatus     CoverageStatus              BackupE
 --       ---------- -------------------     --------------              -------
 Cluster1 CUCM       stopped_review_required registered_features_checked not_run
 
-Audit: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/stale-run.jsonl
+Audit: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/stale-run.jsonl
 This script does not start backup or restore jobs. Review any unverified settings in DRS.
 PASS main rejects stale plan before execution
 PASS normal apply requires a saved preview plan
-UC DRS v1.6.2 candidate revision 5. Log: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/failed-preview.jsonl
+UC DRS v1.6.2 candidate revision 6. Log: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/failed-preview.jsonl
 
 Inspecting CUCM 192.0.2.10 ...
 WARNING: Cluster1: simulated inspection error
 No configuration writes were attempted for this target. Correct the reported issue and run a new preview.
-Audit: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/failed-preview.jsonl
+Audit: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/failed-preview.jsonl
 
 === SUMMARY ===
 
@@ -1018,16 +1034,16 @@ Id       Technology ConfigurationStatus     CoverageStatus BackupExecutionStatu
 --       ---------- -------------------     -------------- --------------------
 Cluster1 CUCM       stopped_review_required unknown        not_run
 
-Audit: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/failed-preview.jsonl
+Audit: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/failed-preview.jsonl
 This script does not start backup or restore jobs. Review any unverified settings in DRS.
 No preview plan was saved. Resolve the reported issue and run a new preview.
 PASS failed preview writes no saved plan
 PASS failed preview audit supplies no-write recovery guidance
-UC DRS v1.6.2 candidate revision 5. Log: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/cancel-selection.jsonl
+UC DRS v1.6.2 candidate revision 6. Log: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/cancel-selection.jsonl
 Cancelled before connecting.
-Audit: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/cancel-selection.jsonl
+Audit: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/cancel-selection.jsonl
 PASS main cancellation exits 3, records cancellation and saves no plan
-UC DRS v1.6.2 candidate revision 5. Log: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/cancel-connected.jsonl
+UC DRS v1.6.2 candidate revision 6. Log: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/cancel-connected.jsonl
 
 Inspecting CUCM 192.0.2.10 ...
 cucm (192.0.2.10, Publisher): UCM; 2 component registrations
@@ -1047,9 +1063,9 @@ Weekly    Weekly    enabled
 Unrelated Unrelated enabled
 
 Preview cancelled. No plan saved.
-Audit: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/cancel-connected.jsonl
+Audit: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/cancel-connected.jsonl
 PASS connected preview cancellation records target result and returns ordinary cancellation
-UC DRS v1.6.2 candidate revision 5. Log: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/cancel-cleanup-failed.jsonl
+UC DRS v1.6.2 candidate revision 6. Log: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/cancel-cleanup-failed.jsonl
 
 Inspecting CUCM 192.0.2.10 ...
 cucm (192.0.2.10, Publisher): UCM; 2 component registrations
@@ -1069,7 +1085,7 @@ Weekly    Weekly    enabled
 Unrelated Unrelated enabled
 
 Preview cancelled. No plan saved.
-Audit: /tmp/uc-drs-plans-02dc55e6d8fc403e8695dab922acd037/cancel-cleanup-failed.jsonl
+Audit: /tmp/uc-drs-plans-a214e8f00a134f77a2bd7cc7e8940f83/cancel-cleanup-failed.jsonl
 PASS cleanup failure takes precedence over cancellation exit code
 WARNING: Authentication rejected. One fresh credential attempt is available.
 SSH connected; waiting up to 120 seconds for the Cisco admin prompt.
@@ -1082,8 +1098,8 @@ PASS CLI startup stream failure stops target after successful authentication
 PASS save occurs before CLI startup and later failure still cleans SSH session
 PASS nested settings validated during profile import
 
-FINAL: 251 offline checks passed. These offline checks do not test native Windows or live Cisco behavior.
+FINAL: 267 offline checks passed. These offline checks do not test native Windows or live Cisco behavior.
 PASS documented device server/path retained for verification
 PASS Get-Help synopsis is discoverable
 
-FINAL: 253 offline checks passed. These offline checks do not test native Windows or live Cisco behavior.
+FINAL: 269 offline checks passed. These offline checks do not test native Windows or live Cisco behavior.

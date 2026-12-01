@@ -1,3 +1,21 @@
+UC DRS v1.6.2 candidate revision 6 -- 2026-11-30
+
+- Accept internal hyphens in DRS registration feature and component tokens
+  (for example legacy PLM registrations reporting ELM-AGENT and ELM-SERVER on
+  upgraded CUCM/CUC 14 appliances), while continuing to reject leading or
+  trailing hyphens, dividers, and malformed multi-column rows.
+- Omit legacy PLM from automatically scheduled backup feature lists because
+  Smart Licensing supersedes PLM/ELM on supported UC releases. Retain raw PLM
+  registrations in discovery inventory and state fingerprints for drift checks,
+  and warn clearly during both coverage inspection and plan review.
+- Bump candidate and saved-plan revision to 6 so older revision 5 plans are
+  rejected and a fresh preview is required.
+- Add sanitized CUCM 14 and CUC 14 PLM/ELM registration fixtures plus 16 new
+  regression checks covering hyphen parsing, malformed-token rejection, PLM
+  exclusion, warnings, drift detection, schedule CLI omission, and rev 5 plan
+  rejection. All 269 core and 53 local-setup checks pass offline in PowerShell
+  7.7.0/Linux.
+
 UC DRS v1.6.2 candidate revision 5 -- 2026-11-19
 
 - Replace repeated JSON planning screens with compact inventory and an ordered

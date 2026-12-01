@@ -264,6 +264,62 @@ Assert (($actualCucPlan.Features -join ',') -eq ($actualCucCoverage.Features -jo
     Assert ('utils disaster_recovery show_registration UCSUB' -notin $script:DiscoveryCommands) 'CUC discovery never queries subscriber registrations'
 }
 
+# Hyphenated component tokens (e.g. legacy PLM ELM-AGENT/ELM-SERVER on upgraded 14.x) parse cleanly,
+# malformed hyphen positions remain rejected, and legacy PLM is omitted from new schedules with warning.
+$hyphenLabel=@(ConvertFrom-DrsRegistration "Feature : PLM`nComponent : ELM-AGENT`nFeature : PLM`nComponent : ELM-SERVER`nadmin:" 'voice-plm-pub')
+Assert ($hyphenLabel.Count -eq 2 -and ($hyphenLabel.Component -join ',') -ceq 'ELM-AGENT,ELM-SERVER') 'label registration format accepts internal hyphens in component tokens'
+Throws { ConvertFrom-DrsRegistration "PLM -ELM-AGENT`nadmin:" 'voice-plm-pub' } 'leading hyphen in component token is rejected'
+Throws { ConvertFrom-DrsRegistration "PLM ELM-AGENT-`nadmin:" 'voice-plm-pub' } 'trailing hyphen in component token is rejected'
+Throws { ConvertFrom-DrsRegistration "-PLM ELM-AGENT`nadmin:" 'voice-plm-pub' } 'leading hyphen in feature token is rejected'
+Throws { ConvertFrom-DrsRegistration "PLM- ELM-AGENT`nadmin:" 'voice-plm-pub' } 'trailing hyphen in feature token is rejected'
+$plmCucmRegs=@(ConvertFrom-DrsRegistration $fixtures.'voice-plm-pub' 'voice-plm-pub')
+Assert ($plmCucmRegs.Count -eq 18 -and @($plmCucmRegs | Where-Object { $_.Feature -ceq 'PLM' -and $_.Component -in @('ELM-AGENT','ELM-SERVER') }).Count -eq 2) 'CUCM 14 registration with legacy PLM ELM-AGENT/ELM-SERVER parses completely'
+$plmCucmNodes=@([pscustomobject]@{Hostname='voice-plm-pub';Address='192.0.2.10';Fqdn='voice-plm-pub.lab';Role='Publisher';DatabaseRole='Publisher'})
+$plmCucmTarget=New-TestTarget CUCM; $plmCucmTarget.ExpectedNodes='voice-plm-pub'; $plmCucmTarget.ImpTopology='None'; $plmCucmTarget.Settings=New-TestSettings
+$plmCucmCov=Test-DrsCoverage $plmCucmTarget $plmCucmNodes $plmCucmRegs
+Assert ($plmCucmCov.Status -eq 'registered_features_checked' -and ($plmCucmCov.Features -join ',') -ceq 'CDR_CAR,UCM') 'CUCM 14 coverage omits legacy PLM from schedulable features'
+Assert (($plmCucmCov.ExcludedFeatures -join ',') -ceq 'PLM' -and $plmCucmCov.Registrations.Count -eq 18) 'CUCM 14 coverage records omitted PLM while retaining raw registrations'
+$plmCovWarn=Show-Coverage $plmCucmCov 3>&1 6>&1 | Out-String
+Assert ($plmCovWarn -like '*Smart Licensing supersedes PLM*' -and $plmCovWarn -like '*PLM*') 'Show-Coverage warns when legacy PLM is omitted from schedules'
+$plmCucmDiscovery=[pscustomobject]@{Release='14.0.1.13900-155';Coverage=$plmCucmCov;Snapshot=[pscustomobject]@{Devices=@();Schedules=@()}}
+$plmCucmPlan=New-DrsPlan $plmCucmTarget $plmCucmDiscovery ([datetime]'2026-11-30T19:00')
+Assert (($plmCucmPlan.Features -join ',') -ceq 'CDR_CAR,UCM' -and ($plmCucmPlan.ExcludedFeatures -join ',') -ceq 'PLM') 'CUCM 14 schedule plan omits PLM and tracks excluded feature'
+$plmPlanOut=Show-DrsPlan $plmCucmPlan 3>&1 6>&1 | Out-String
+Assert ($plmPlanOut -like '*Features: CDR_CAR,UCM*' -and $plmPlanOut -like '*Smart Licensing supersedes PLM*') 'Show-DrsPlan displays schedulable features without PLM and warns of omission'
+$plmOnlyCov=Test-DrsCoverage $plmCucmTarget $plmCucmNodes @($plmCucmRegs | Where-Object Feature -ceq 'PLM')
+Assert ($plmOnlyCov.Status -eq 'blocked' -and $plmOnlyCov.Features.Count -eq 0) 'PLM-only registration without UCM still blocks coverage'
+$plmCucRegs=@(ConvertFrom-DrsRegistration $fixtures.'messaging-plm-pub' 'messaging-plm-pub')
+Assert ($plmCucRegs.Count -eq 11 -and @($plmCucRegs | Where-Object { $_.Feature -ceq 'PLM' -and $_.Component -in @('ELM-AGENT','ELM-SERVER') }).Count -eq 2) 'CUC 14 registration with legacy PLM ELM-AGENT/ELM-SERVER parses completely'
+$plmCucNodes=@([pscustomobject]@{Hostname='messaging-plm-pub';Address='192.0.2.15';Fqdn='messaging-plm-pub.lab';Role='Publisher';DatabaseRole='Publisher'})
+$plmCucTarget=ConvertTo-UcTarget ([pscustomobject]@{Site='Lab';Id='MessagingPlm';Technology='CUC';Address='192.0.2.15';Username='admin';ExpectedNodes='messaging-plm-pub';ImpTopology='None';Settings=(New-TestSettings)})
+$plmCucCov=Test-DrsCoverage $plmCucTarget $plmCucNodes $plmCucRegs
+Assert ($plmCucCov.Status -eq 'registered_features_checked' -and ($plmCucCov.Features -join ',') -ceq 'CONNECTION_DATABASE,CONNECTION_GREETINGS_VOICENAMES,CONNECTION_HTML_NOTIFICATION,CONNECTION_MESSAGES_UNITYMBXDB1,CUC' -and ($plmCucCov.ExcludedFeatures -join ',') -ceq 'PLM') 'CUC 14 coverage retains all five CUC features and omits legacy PLM'
+$plmNoPlmDiscovery=[pscustomobject]@{Release='14.0.1.13900-155';Coverage=(Test-DrsCoverage $plmCucmTarget $plmCucmNodes @($plmCucmRegs | Where-Object Feature -cne 'PLM'));Snapshot=[pscustomobject]@{Devices=@();Schedules=@()}}
+Assert ((Get-DrsStateFingerprint $plmCucmDiscovery) -cne (Get-DrsStateFingerprint $plmNoPlmDiscovery)) 'state fingerprint still detects changes in raw PLM registrations'
+& {
+    $script:PlmCommands=New-Object System.Collections.Generic.List[string]
+    function Send-UcCommand {
+        param($Context,$Connection,$Command,$Expected='None',[switch]$Mutation)
+        $script:PlmCommands.Add($Command)
+        if ($Command -like 'utils disaster_recovery schedule add *') { return [pscustomobject]@{Text='Enter Week Days:';Prompt='Weekday';OperationId='op1'} }
+        return [pscustomobject]@{Text='Successfully enabled';Prompt='CLI';OperationId='op2'}
+    }
+    function Receive-UcOutput { param($Context,$Connection,$Timeout,$Expected) [pscustomobject]@{Text='Successfully added';Prompt='CLI'} }
+    function Get-DrsSnapshot {
+        param($Context,$Connection)
+        $enabled=@($script:PlmCommands | Where-Object { $_ -like 'utils disaster_recovery schedule enable *' }).Count -gt 0
+        [pscustomobject]@{Devices=@([pscustomobject]@{Name='Weekly';Type='NETWORK';Details='';Server=$null;Path=$null});
+            Schedules=@([pscustomobject]@{Name='Weekly';Device='Weekly';Status=$(if($enabled){'enabled'}else{'disabled'})})}
+    }
+    function Write-Audit { param($Context,$Event,$Data) }
+    function Complete-DrsWrite { param($Context,$Id,$Evidence) }
+    $fakeConn=[pscustomobject]@{Stream=[pscustomobject]@{Lines=(New-Object System.Collections.Generic.List[string])}}
+    $fakeConn.Stream | Add-Member ScriptMethod WriteLine { param($line) $this.Lines.Add($line) }
+    Invoke-CreateSchedule ([pscustomobject]@{PendingWrites=(New-Object System.Collections.Generic.List[object])}) $fakeConn $plmCucmPlan $plmCucmPlan.Actions[0]
+    $addCmd=@($script:PlmCommands | Where-Object { $_ -like 'utils disaster_recovery schedule add *' })[0]
+    Assert ($addCmd -like '* CDR_CAR,UCM *' -and $addCmd -notlike '*PLM*') 'schedule add CLI command excludes legacy PLM feature'
+}
+
 $devices=@(ConvertFrom-DrsList "device name  device type`nExisting  NETWORK`nadmin:" device)
 $schedules=@(ConvertFrom-DrsList "schedule name  device name  Schedule Status`nExisting  Existing  disabled`nadmin:" schedule)
 Assert ($devices.Count -eq 1 -and $schedules[0].Status -eq 'disabled') 'list parser preserves schedule enabled state'
@@ -652,9 +708,9 @@ Throws { ConvertFrom-UcDate '2026-11-17 23:55:17' } 'missing timezone never fall
         $bad=Get-Content $path -Raw | ConvertFrom-Json;$bad.Targets[0].MaintenanceActions[0].Kind='RunCommand'
         $bad | ConvertTo-Json -Depth 20 | Set-Content $badPath
         Throws { Read-DrsSavedPlan $badPath } 'saved plan rejects unsupported executable action'
-        $bad=Get-Content $path -Raw | ConvertFrom-Json;$bad.CandidateRevision=2
+        $bad=Get-Content $path -Raw | ConvertFrom-Json;$bad.CandidateRevision=5
         $bad | ConvertTo-Json -Depth 20 | Set-Content $badPath
-        Throws { Read-DrsSavedPlan $badPath } 'saved plan rejects incompatible candidate schema'
+        Throws { Read-DrsSavedPlan $badPath } 'saved plan rejects prior candidate revision 5'
 
         # Confirm all destructive selections before the first write.
         $script:DeletionAccepted=$false;$script:TestCredentialRequests=0
