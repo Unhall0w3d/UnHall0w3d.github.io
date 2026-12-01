@@ -56,7 +56,7 @@ As a Unix user, creating, managing, and sharing dotfiles has been a rewarding ex
 
 ## Take Me To The Dotfiles
 
-The Dotfiles can be found on my [nocthought-dotfiles](https://github.com/Unhall0w3d/nocthoughts-dotfiles) repo on [Github](https://github.com/Unhall0w3d).
+The Dotfiles can be found on my [nocthought-dotfiles](https://github.com/s1mply-parad0x1cal/nocthoughts-dotfiles) repo on [Github](https://github.com/s1mply-parad0x1cal).
 
 ## README
 
@@ -101,7 +101,7 @@ Once confirmed installed (either because it is already or because the script ins
 
 ```zsh
 cd ~/Downloads/
-git clone https://github.com/Unhall0w3d/nocthoughts-dotfiles.git
+git clone https://github.com/s1mply-parad0x1cal/nocthoughts-dotfiles.git
 cd nocthoughts-dotfiles
 chmod +x setup.sh
 ./setup.sh

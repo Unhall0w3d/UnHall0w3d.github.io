@@ -108,7 +108,7 @@ If applicable, and if possible, perform test calls to critical Toll Free Numbers
 
 ## Automating the Process
 
-If you're interested in automating the CLI output collection and potentially speeding up the process I've created a basic python script to log in to UCCX via CLI, collect the data, and store it in a file. The script can be found [here](https://github.com/Unhall0w3d/mind-enigma/blob/master/Health%20Check%20Scripts/uccxHealthCheck.py). I often use scripts like this to perform the CLI checks and grab GUI/RTMT screenshots simultaneously. Less time collecting means more time reviewing.
+If you're interested in automating the CLI output collection and potentially speeding up the process I've created a basic python script to log in to UCCX via CLI, collect the data, and store it in a file. The script can be found [here](https://github.com/s1mply-parad0x1cal/mind-enigma/blob/master/Health%20Check%20Scripts/uccxHealthCheck.py). I often use scripts like this to perform the CLI checks and grab GUI/RTMT screenshots simultaneously. Less time collecting means more time reviewing.
 
 ## Finishing Up
 

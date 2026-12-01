@@ -102,7 +102,7 @@ Those are not missing assertions. They are human judgments.
 
 ## Where This Goes From Here
 
-The public version is now available as the [Unreal Codex Playtesting Pipeline](https://github.com/Unhall0w3d/unreal-codex-playtesting-pipeline), a standalone Apache-2.0 reference package rather than a release of the original prototype. It contains generic configuration patterns, a semantic-provider contract, checksum-pinned installation examples, a bounded smoke-test harness, and a small MCP client skeleton. It does not include the original game, Unreal Engine files, Epic/Fab assets, third-party binaries, credentials, or local project history.
+The public version is now available as the [Unreal Codex Playtesting Pipeline](https://github.com/s1mply-parad0x1cal/unreal-codex-playtesting-pipeline), a standalone Apache-2.0 reference package rather than a release of the original prototype. It contains generic configuration patterns, a semantic-provider contract, checksum-pinned installation examples, a bounded smoke-test harness, and a small MCP client skeleton. It does not include the original game, Unreal Engine files, Epic/Fab assets, third-party binaries, credentials, or local project history.
 
 The next real job is a tiny redistributable sample game and a handful of declarative scenarios: where the player starts, what the test does, what should be true afterward, and what evidence is worth keeping. I also want the harness to prove that the process it launched owns the expected loopback port, rather than merely noticing that a port is open.
 

@@ -33,5 +33,5 @@ Follow these rules whenever adding or editing posts (`src/content/posts/`), tool
 
 ## 3. Private Repository & Download Integrity Rules
 
-- **Private Repositories**: Private repositories (such as `AletheiaUC` and `Soul/` / `soul-slash`) must **never** link outbound to `https://github.com/Unhall0w3d/<private-repo>` in `RepositoryRelay.astro` or Markdown prose. Render `STATUS // PRIVATE` and link internally to the architecture write-up or canonical tag archive (`READ ARCHITECTURE →`).
+- **Private Repositories**: Private repositories (such as `AletheiaUC` and `Soul/` / `soul-slash`) must **never** link outbound to `https://github.com/s1mply-parad0x1cal/<private-repo>` (or legacy `Unhall0w3d/<private-repo>`) in `RepositoryRelay.astro` or Markdown prose. Render `STATUS // PRIVATE` and link internally to the architecture write-up or canonical tag archive (`READ ARCHITECTURE →`).
 - **Build & Validation Gate**: Before committing or deploying changes, run `npm run validate` (executes Python download release parity tests, site validator unit tests, `astro check`, `astro build` with Satori OG PNGs, `pagefind --site dist`, `build-sitemap.mjs`, and `validate-site.mjs`) alongside `node scripts/verify-gate2.mjs`.

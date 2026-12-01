@@ -25,7 +25,7 @@ The use case here was a remote client environment with an on-prem jumpbox / mult
 
 So instead of having SmartZone push backups to the server, I wanted the server to pull the backups from SmartZone. That turned into this:
 
-[RUCKUS SmartZone Backup Retriever](https://github.com/Unhall0w3d/ruckus-backup-retriever)
+[RUCKUS SmartZone Backup Retriever](https://github.com/s1mply-parad0x1cal/ruckus-backup-retriever)
 
 A PowerShell script that logs into SmartZone / vSZ over HTTPS, finds available backups, downloads them locally, writes status files, and can be run on a schedule.
 
@@ -267,7 +267,7 @@ The [SmartZone retriever entry on Tools](/tools.html#ruckus-backups) lists the W
 
 The repository is here:
 
-[https://github.com/Unhall0w3d/ruckus-backup-retriever](https://github.com/Unhall0w3d/ruckus-backup-retriever)
+[https://github.com/s1mply-parad0x1cal/ruckus-backup-retriever](https://github.com/s1mply-parad0x1cal/ruckus-backup-retriever)
 
 The repo includes:
 

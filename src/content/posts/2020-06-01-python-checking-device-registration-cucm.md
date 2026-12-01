@@ -18,7 +18,7 @@ The way I handle this is by creating a 'proof of concept' version of the script,
 
 ### UPDATE
 
-This script was deprecated and lost over time. A more recent version with more options can be found on my [Github](https://github.com/Unhall0w3d/mind-enigma/blob/master/phoneRegCheck.py).
+This script was deprecated and lost over time. A more recent version with more options can be found on my [Github](https://github.com/s1mply-parad0x1cal/mind-enigma/blob/master/phoneRegCheck.py).
 
 ### UPDATE
 
