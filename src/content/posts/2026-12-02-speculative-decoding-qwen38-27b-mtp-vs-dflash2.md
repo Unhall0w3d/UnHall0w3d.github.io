@@ -109,7 +109,7 @@ Looking at decode tok/s by itself hides two things that only show up once you pu
 `DFlash2` at `n=3` beat `draft-mtp` on pure Python code by 1.0 tok/s (30.81 vs. 29.80 tok/s, 0.35 seconds faster wall time). Everywhere else, built-in `--spec-type draft-mtp` either tied or came out ahead, and it is much easier to live with in day-to-day routing:
 
 - **Consistent across workloads:** Fastest on short prose (24.32 tok/s) and 13.7K long synthesis (25.41 tok/s), and practically tied on code (29.80 tok/s), without tuning `n-max` per task.
-- **~2.0 GiB less GTX 1070 FE VRAM:** `draft-mtp` used 2.96 GiB on `CUDA0` (leaving ~5.0 GiB free on an 8 GiB card that normally shares space with my resident compaction helper in `llama-swap`) versus 4.94 GiB with `DFlash2 Q8_0`.
+- **~2.0 GiB less GTX 1070 FE VRAM:** `draft-mtp` used 2.96 GiB on `CUDA0` (leaving ~5.0 GiB free on the 8 GiB card) versus 4.94 GiB with `DFlash2 Q8_0`.
 - **2.4 seconds faster cold load:** 10.82s vs. 13.23s every time `llama-swap` spins up the dual-GPU route on demand.
 - **One fewer file to track:** Because the MTP layer already lives inside Unsloth's `Qwen3.8-27B-UD-IQ4_XS.gguf`, I do not have to keep a separate 1.92 GiB drafter on disk or chase draft-head compatibility across `llama.cpp` upgrades.
 
