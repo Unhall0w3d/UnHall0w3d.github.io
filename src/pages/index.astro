@@ -90,6 +90,56 @@ const toolboxCards = [
     </div>
   </section>
 
+  <section class="af-console-section" aria-labelledby="ledger-title">
+    <header class="af-section-head">
+      <div>
+        <p class="af-eyebrow">LATEST TRANSMISSIONS // ARCHIVE LEDGER</p>
+        <h2 id="ledger-title">Recent field notes</h2>
+      </div>
+      <a class="af-section-link" href="/posts.html">Complete archive ({allPosts.length}) →</a>
+    </header>
+
+    {leadPost && (
+      <article class="af-lead-post">
+        <div class="af-lead-post__meta">
+          <Badge variant="signal" pill>FEATURED DISPATCH</Badge>
+          <Badge variant="neutral" href={`/categories/${leadPost.data.pillar}.html`}>
+            {pillarTitle(leadPost.data.pillar)}
+          </Badge>
+          <time datetime={leadPost.data.pubDate.toISOString()}>
+            {formatPostDate(leadPost.data.pubDate)}
+          </time>
+          <span>{readingTime(leadPost)} min read</span>
+        </div>
+        <h3 class="af-lead-post__title">
+          <a href={postUrl(leadPost)}>{leadPost.data.title}</a>
+        </h3>
+        <p class="af-lead-post__summary">{postExcerpt(leadPost, 220)}</p>
+        <a class="af-bento-card__cta" href={postUrl(leadPost)}>Read full transmission →</a>
+      </article>
+    )}
+
+    <div class="af-ledger">
+      {ledgerPosts.map((post) => (
+        <article class="af-ledger__row">
+          <time class="af-ledger__date" datetime={post.data.pubDate.toISOString()}>
+            {formatPostDate(post.data.pubDate)}
+          </time>
+          <div class="af-ledger__pillar">
+            <Badge variant="neutral" href={`/categories/${post.data.pillar}.html`}>
+              {pillarTitle(post.data.pillar)}
+            </Badge>
+          </div>
+          <div class="af-ledger__main">
+            <h3><a href={postUrl(post)}>{post.data.title}</a></h3>
+            <p>{postExcerpt(post, 150)}</p>
+          </div>
+          <span class="af-ledger__read">{readingTime(post)} min</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
   <section class="af-console-section" aria-labelledby="lab-band-title">
     <header class="af-section-head">
       <div>
@@ -202,56 +252,6 @@ const toolboxCards = [
           <span class="af-bento-card__cta">Launch instrument →</span>
         </div>
       </a>
-    </div>
-  </section>
-
-  <section class="af-console-section" aria-labelledby="ledger-title">
-    <header class="af-section-head">
-      <div>
-        <p class="af-eyebrow">LATEST TRANSMISSIONS // ARCHIVE LEDGER</p>
-        <h2 id="ledger-title">Recent field notes</h2>
-      </div>
-      <a class="af-section-link" href="/posts.html">Complete archive ({allPosts.length}) →</a>
-    </header>
-
-    {leadPost && (
-      <article class="af-lead-post">
-        <div class="af-lead-post__meta">
-          <Badge variant="signal" pill>FEATURED DISPATCH</Badge>
-          <Badge variant="neutral" href={`/categories/${leadPost.data.pillar}.html`}>
-            {pillarTitle(leadPost.data.pillar)}
-          </Badge>
-          <time datetime={leadPost.data.pubDate.toISOString()}>
-            {formatPostDate(leadPost.data.pubDate)}
-          </time>
-          <span>{readingTime(leadPost)} min read</span>
-        </div>
-        <h3 class="af-lead-post__title">
-          <a href={postUrl(leadPost)}>{leadPost.data.title}</a>
-        </h3>
-        <p class="af-lead-post__summary">{postExcerpt(leadPost, 220)}</p>
-        <a class="af-bento-card__cta" href={postUrl(leadPost)}>Read full transmission →</a>
-      </article>
-    )}
-
-    <div class="af-ledger">
-      {ledgerPosts.map((post) => (
-        <article class="af-ledger__row">
-          <time class="af-ledger__date" datetime={post.data.pubDate.toISOString()}>
-            {formatPostDate(post.data.pubDate)}
-          </time>
-          <div class="af-ledger__pillar">
-            <Badge variant="neutral" href={`/categories/${post.data.pillar}.html`}>
-              {pillarTitle(post.data.pillar)}
-            </Badge>
-          </div>
-          <div class="af-ledger__main">
-            <h3><a href={postUrl(post)}>{post.data.title}</a></h3>
-            <p>{postExcerpt(post, 150)}</p>
-          </div>
-          <span class="af-ledger__read">{readingTime(post)} min</span>
-        </article>
-      ))}
     </div>
   </section>
 
