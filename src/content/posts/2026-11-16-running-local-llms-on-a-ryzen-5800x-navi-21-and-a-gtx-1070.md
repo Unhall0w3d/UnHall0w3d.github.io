@@ -1,5 +1,5 @@
 ---
-title: "Running Local LLMs on a Ryzen 5800X, Navi 21, and a GTX 1070"
+title: "Running Local LLMs on a Ryzen 5800X, RX 6900 XT, and a GTX 1070 FE"
 description: "My local LLM workstation, model placement and quantization, measured memory and throughput, thermal tuning, and llama.cpp runtime updates."
 pubDate: 2026-11-16T12:00:00-05:00
 pillar: "local-ai-agents"
@@ -7,7 +7,7 @@ tags: ["local-llm", "llama-cpp", "gpu-tuning", "agent-workflows"]
 legacyCategories: ["General", "Linux", "Automation"]
 ---
 
-The GTX 1070 in my workstation still has a job. In my usual setup it handles context compaction with a 2B model, leaving the AMD card free for most foreground work. For a couple of the larger models, I split layers across both cards. Embeddings stay on the CPU.
+The GTX 1070 FE in my workstation still has a job. In my usual setup it handles context compaction with a 2B model, leaving the AMD card free for most foreground work. For a couple of the larger models, I split layers across both cards. Embeddings stay on the CPU.
 
 Once the models loaded, I wanted to know what it cost to keep them useful. I measured how long a request took, how much memory it left for the desktop and how hot the Radeon got when I kept it busy.<!--more-->
 
@@ -16,8 +16,8 @@ Once the models loaded, I wanted to know what it cost to keep them useful. I mea
 ## What Is in the Workstation?
 
 - **CPU and RAM.** Ryzen 7 5800X with eight cores, 16 threads and 64GB of RAM. The DIMMs occupy slots 1B and 2B, running dual-channel at DDR4-3800 with Infinity Fabric at 1,900 MHz.
-- **AMD GPU.** Navi 21 (RDNA 2) with 16GB of VRAM, recorded in my configuration as an RX 6900 XT. The shared PCI identifier leaves the exact board SKU to be confirmed.
-- **NVIDIA GPU.** GeForce GTX 1070 with 8GB of VRAM and driver 580.196.07.
+- **AMD GPU.** Radeon RX 6900 XT (Navi 21, RDNA 2) with 16GB of VRAM.
+- **NVIDIA GPU.** GeForce GTX 1070 FE (Pascal) with 8GB of VRAM and driver 580.196.07.
 - **Serving.** The November 16 baseline used llama-swap v272 (`802f1c43`). The November 18 router ran v273-1 and routed requests to llama.cpp, using Vulkan for AMD and CUDA architecture 61 for the GTX 1070.
 
 ## What’s running on November 26?
