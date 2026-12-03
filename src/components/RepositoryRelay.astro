@@ -18,6 +18,50 @@ type RepositorySpec = {
 const owner = "s1mply-parad0x1cal";
 const repositories: RepositorySpec[] = [
   {
+    name: "llama-cpp-sm61-optimizations",
+    displayName: "Pascal sm_61 llama.cpp",
+    classification: "CUDA KERNELS",
+    description: "Native dp4a GQA FlashAttention, lop3 bit-unpackers, and MMQ prefetch patches for NVIDIA Pascal (sm_61).",
+    language: "CUDA / C++",
+    branch: "main",
+    head: "d7e5f7ab",
+    pushedAt: "2026-12-03",
+    visibility: "PUBLIC"
+  },
+  {
+    name: "unreal-codex-playtesting-pipeline",
+    displayName: "Unreal Codex Playtesting",
+    classification: "RUNTIME TESTING",
+    description: "Sanitized reference templates for a bounded Unreal Engine runtime playtesting loop with Codex.",
+    language: "Python",
+    branch: "main",
+    head: "9c028216",
+    pushedAt: "2026-08-25",
+    visibility: "PUBLIC"
+  },
+  {
+    name: "ruckus-backup-retriever",
+    displayName: "Ruckus Backup Retriever",
+    classification: "NETWORK UTILITY",
+    description: "Repeatable PowerShell backup downloader for RUCKUS SmartZone and vSZ controllers over HTTPS.",
+    language: "PowerShell",
+    branch: "main",
+    head: "dee4dcdf",
+    pushedAt: "2026-07-28",
+    visibility: "PUBLIC"
+  },
+  {
+    name: "mind-enigma",
+    displayName: "Mind Enigma",
+    classification: "CISCO AUTOMATION",
+    description: "Cisco Collaboration operational scripts, registration checks, and diagnostic utilities.",
+    language: "Python",
+    branch: "master",
+    head: "f37fcfe2",
+    pushedAt: "2026-07-28",
+    visibility: "PUBLIC"
+  },
+  {
     name: "aletheiauc",
     displayName: "AletheiaUC",
     classification: "ASSESSMENT ENGINE",
@@ -40,39 +84,6 @@ const repositories: RepositorySpec[] = [
     pushedAt: privateDates["soul-slash"],
     visibility: "PRIVATE",
     architectureHref: "/2026/07/15/why-i-am-building-soul-slash.html"
-  },
-  {
-    name: "mind-enigma",
-    displayName: "Mind Enigma",
-    classification: "CISCO AUTOMATION",
-    description: "Cisco Collaboration operational scripts, registration checks, and diagnostic utilities.",
-    language: "Python",
-    branch: "master",
-    head: "f37fcfe2",
-    pushedAt: "2026-07-28",
-    visibility: "PUBLIC"
-  },
-  {
-    name: "ruckus-backup-retriever",
-    displayName: "Ruckus Backup Retriever",
-    classification: "NETWORK UTILITY",
-    description: "Repeatable PowerShell backup downloader for RUCKUS SmartZone and vSZ controllers over HTTPS.",
-    language: "PowerShell",
-    branch: "main",
-    head: "dee4dcdf",
-    pushedAt: "2026-07-28",
-    visibility: "PUBLIC"
-  },
-  {
-    name: "unreal-codex-playtesting-pipeline",
-    displayName: "Unreal Codex Playtesting",
-    classification: "RUNTIME TESTING",
-    description: "Sanitized reference templates for a bounded Unreal Engine runtime playtesting loop with Codex.",
-    language: "Python",
-    branch: "main",
-    head: "9c028216",
-    pushedAt: "2026-08-25",
-    visibility: "PUBLIC"
   }
 ];
 
