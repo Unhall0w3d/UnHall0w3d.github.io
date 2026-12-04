@@ -18,6 +18,17 @@ type RepositorySpec = {
 const owner = "s1mply-parad0x1cal";
 const repositories: RepositorySpec[] = [
   {
+    name: "llama-cpp-navi21-optimizations",
+    displayName: "Navi 21 gfx1030 llama.cpp",
+    classification: "ROCM / HIP KERNELS",
+    description: "Wave32 quantized/F16 KV FlashAttention, v_dot8_u32_u4, Qwen3.5 GDN/SSM fusion, and Q8_1 epilogues for AMD RDNA 2 (gfx1030).",
+    language: "HIP / C++",
+    branch: "main",
+    head: "438a2cd6",
+    pushedAt: "2026-12-04",
+    visibility: "PUBLIC"
+  },
+  {
     name: "llama-cpp-sm61-optimizations",
     displayName: "Pascal sm_61 llama.cpp",
     classification: "CUDA KERNELS",
@@ -87,6 +98,8 @@ const repositories: RepositorySpec[] = [
   }
 ];
 
+const visibleRepositories = repositories.filter((repo) => repo.visibility === "PUBLIC");
+
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   day: "2-digit",
   month: "short",
@@ -105,7 +118,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   </header>
 
   <div class="af-relay__grid">
-    {repositories.map((repo, index) => {
+    {visibleRepositories.map((repo, index) => {
       const isPublic = repo.visibility === "PUBLIC";
       const href = isPublic
         ? `https://github.com/${owner}/${repo.name}`
