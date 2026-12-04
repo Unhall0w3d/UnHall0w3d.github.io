@@ -82,11 +82,11 @@ for (const file of distFiles.filter((f) => f.endsWith(".html"))) {
 }
 
 if (
-  !indexHtml.includes("/2026/07/25/aletheiauc-bringing-uc-health-to-light.html") ||
-  !indexHtml.includes("READ ARCHITECTURE →") ||
-  !indexHtml.includes("STATUS // PRIVATE")
+  !indexHtml.includes("https://github.com/s1mply-parad0x1cal/llama-cpp-navi21-optimizations") ||
+  !indexHtml.includes("https://github.com/s1mply-parad0x1cal/llama-cpp-sm61-optimizations") ||
+  indexHtml.includes("STATUS // PRIVATE")
 ) {
-  failures.push("Homepage RepositoryRelay missing STATUS // PRIVATE or READ ARCHITECTURE → link for AletheiaUC");
+  failures.push("Homepage RepositoryRelay should list public gfx1030/sm61 repos and hide STATUS // PRIVATE cards");
 }
 
 // 4. Verify SHA-256 copy buttons on /tools.html match built ZIP bytes
